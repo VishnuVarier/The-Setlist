@@ -22,6 +22,8 @@ const songSchema = new Schema({
     {
       instrument: { type: String, required: true },
       type: { type: String, enum: ['chords', 'lyrics', 'notation', 'notes'], required: true },
+      // Guitar views only: capo fret (0 = no capo).
+      capo: { type: Number, min: 0, max: 11, required: false },
       sections: [
         {
           id: String,

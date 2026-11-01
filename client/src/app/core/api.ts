@@ -64,6 +64,8 @@ export interface Song {
   views: Array<{
     instrument: string;
     type: string;
+    // Guitar views only: capo fret (0 or missing = no capo).
+    capo?: number;
     sections: Array<{
       id: string;
       type: string;
@@ -361,6 +363,10 @@ export class ApiService {
       body.durationSeconds = changes.durationSeconds;
     }
     return this.http.patch<Song>(`/api/songs/${id}/structure`, body);
+  }
+  // Set the capo fret (0–11) on a guitar view.
+  updateViewCapo(id: string, instrument: string, capo: number) {
+    return this.http.patch<Song>(`/api/songs/${id}/views/${instrument}/capo`, { capo });
   }
   // Add one section to an instrument view (the server creates the view if needed).
   addSongSection(

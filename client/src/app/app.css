@@ -34,11 +34,19 @@ main {
   max-width: 14rem;
   overflow: hidden;
   white-space: nowrap;
-  background: var(--color-on-header-soft);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   padding: 0.4rem 0.7rem;
 }
 .options-button:hover:not(:disabled) {
-  background: var(--color-on-header-soft);
+  background: var(--color-primary-hover);
+}
+/* Person icon at the start of the account button; uses the button's text colour. */
+.user-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  fill: currentColor;
 }
 .options-panel {
   animation: menu-in var(--motion-normal) var(--motion-ease);

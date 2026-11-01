@@ -181,13 +181,13 @@
       }
       @if (editingSong() && isAdmin()) {
         <h3 class="performers-heading">Performers</h3>
-        <ul class="performer-list">
+        <ul class="performer-edit-list">
           @for (performer of draftLineup; track $index) {
             <li>
               {{ draftPerformerName(performer.userId) }} ({{
                 instrumentLabel(performer.instrument)
               }})
-              <button type="button" (click)="removePerformer($index)">Remove</button>
+              <button type="button" class="danger" (click)="removePerformer($index)">Remove</button>
             </li>
           }
         </ul>
@@ -224,37 +224,66 @@
 
     <!-- Views get their own card, separate from the song details. -->
     <section class="info-card views-card">
-      <h3>Notations</h3>
+      <h3 class="notations-title">Notations</h3>
       @if (!tabViews().length) {
         <p>No notations have been saved yet.</p>
       }
-      @for (view of tabViews(); track view.instrument) {
-        <button
-          type="button"
-          class="view-tab"
-          [class.active]="isSelected(view)"
-          (click)="selectInstrument(view.instrument)"
-        >
-          {{ instrumentLabel(view.instrument) }}
-        </button>
-      }
+      <!-- Tab strip: one tab per instrument; the selected tab joins the panel below. -->
+      <div class="view-tabs" role="tablist">
+        @for (view of tabViews(); track view.instrument) {
+          <button
+            type="button"
+            role="tab"
+            class="view-tab"
+            [class.active]="isSelected(view)"
+            [attr.aria-selected]="isSelected(view)"
+            (click)="selectInstrument(view.instrument)"
+          >
+            {{ instrumentLabel(view.instrument) }}
+          </button>
+        }
+      </div>
       @if (selectedView(); as view) {
-        <article class="instrument-view" [class.chords]="isChordView(view)">
-          <ng-container *ngTemplateOutlet="viewButtons" />
+        <article class="instrument-view" role="tabpanel" [class.chords]="isChordView(view)">
+          <!-- Top of the tab: capo on the left (guitar only), Edit view / Save / Cancel on the right. -->
+          <div class="tab-panel-top">
+            @if (editingView() && canEdit(view) && isGuitarView(view)) {
+              <label class="capo-field">
+                Capo
+                <input
+                  type="number"
+                  min="0"
+                  max="11"
+                  [(ngModel)]="view.capo"
+                  (blur)="tidyCapo(view)"
+                />
+              </label>
+            } @else if (isGuitarView(view)) {
+              <p class="capo-note">{{ capoLabel(view) }}</p>
+            } @else {
+              <span></span>
+            }
+            <ng-container *ngTemplateOutlet="viewButtons" />
+          </div>
           @if (editingView() && canEdit(view)) {
             @for (section of view.sections; track section.id; let index = $index) {
               <div class="song-section">
-                <label>
-                  Type
-                  <select [(ngModel)]="section.type">
-                    @for (type of sectionTypes; track type) {
-                      <option [value]="type">{{ cap(type) }}</option>
-                    }
-                  </select>
-                </label>
-                <button type="button" (click)="moveDraftSection(index, -1)">↑</button>
-                <button type="button" (click)="moveDraftSection(index, 1)">↓</button>
-                <button type="button" (click)="removeDraftSection(index)">Delete</button>
+                <!-- Type dropdown and the move / delete buttons on one line. -->
+                <div class="section-toolbar">
+                  <label>
+                    Type
+                    <select [(ngModel)]="section.type">
+                      @for (type of sectionTypes; track type) {
+                        <option [value]="type">{{ cap(type) }}</option>
+                      }
+                    </select>
+                  </label>
+                  <button type="button" (click)="moveDraftSection(index, -1)">↑</button>
+                  <button type="button" (click)="moveDraftSection(index, 1)">↓</button>
+                  <button type="button" class="danger" (click)="removeDraftSection(index)">
+                    Delete
+                  </button>
+                </div>
                 <label>
                   Music
                   <textarea

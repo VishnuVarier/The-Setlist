@@ -218,9 +218,12 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
     this.draftSongs.splice(index, 1);
   }
 
-  // Raise or lower one draft song's key by a semitone.
-  changeKey(index: number, delta: number) {
-    this.draftSongs[index].transposeSemitones += delta;
+  // Move one draft song up (-1) or down (+1) in the running order.
+  moveSong(index: number, direction: number) {
+    const target = index + direction;
+    if (target < 0 || target >= this.draftSongs.length) return;
+    const songs = this.draftSongs;
+    [songs[index], songs[target]] = [songs[target], songs[index]];
   }
 
   // Resolve a stored song id to its title for display.

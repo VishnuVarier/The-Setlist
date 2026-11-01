@@ -13,6 +13,11 @@
           aria-controls="options-panel"
           (click)="toggleMenu()"
         >
+          <!-- Simple person icon (head and shoulders). -->
+          <svg class="user-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" />
+          </svg>
           {{ auth.currentUser()?.name || 'Account' }} ▾
           @if (invites.mine().length) {
             <span

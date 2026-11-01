@@ -17,7 +17,7 @@ The server uses the same role matrix for every protected write. A viewer is alwa
 | Edit any instrument view                        |  Yes  |        No        |   No   |
 | Set duration / lineup / original key            |  Yes  |        No        |   No   |
 
-Section writes (`POST/PATCH/DELETE /api/songs/:id/views/:instrument/sections...`) follow the view rule above. `DELETE /api/songs/:id` and `DELETE /api/setlists/:id` are admin-only (`deleteSong`, `deleteSetlist`); deleting a song also removes it from the band's setlists. `PATCH /api/songs/:id/structure` (`title`, `artist`, `tempo`, lineup, `originalKey` and/or `durationSeconds`; `null` clears tempo or duration) is admin-only.
+Section writes (`POST/PATCH/DELETE /api/songs/:id/views/:instrument/sections...`) and `PATCH /api/songs/:id/views/:instrument/capo` (guitar views only, `capo` 0–11) follow the view rule above. `DELETE /api/songs/:id` and `DELETE /api/setlists/:id` are admin-only (`deleteSong`, `deleteSetlist`); deleting a song also removes it from the band's setlists. `PATCH /api/songs/:id/structure` (`title`, `artist`, `tempo`, lineup, `originalKey` and/or `durationSeconds`; `null` clears tempo or duration) is admin-only.
 
 The server implementation is centralized in [`server/src/permissions.ts`](../server/src/permissions.ts), with resource membership checks in [`server/src/middleware/rbac.ts`](../server/src/middleware/rbac.ts). The client only hides or disables controls; it is not the security boundary.
 

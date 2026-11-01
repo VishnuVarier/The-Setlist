@@ -224,6 +224,22 @@ export class SongViewComponent implements OnInit, OnDestroy {
     return view.type === 'chords' || name.includes('guitar') || name.includes('keyboard');
   }
 
+  // True for guitar views (any instrument name containing "guitar"); only these have a capo.
+  isGuitarView(view: SongView) {
+    return view.instrument.toLowerCase().includes('guitar');
+  }
+
+  // Show the capo note, e.g. "Capo: 5", or "No Capo" when it is 0 or not set.
+  capoLabel(view: SongView) {
+    return view.capo ? `Capo: ${view.capo}` : 'No Capo';
+  }
+
+  // Keep the capo box a whole number from 0 to 11 (empty or invalid becomes 0).
+  tidyCapo(view: SongView) {
+    const fret = Math.round(Number(view.capo) || 0);
+    view.capo = Math.min(11, Math.max(0, fret));
+  }
+
   // In a chord view: capitalize chord names after typing ("bm" becomes "Bm").
   tidyChords(view: SongView, section: SongView['sections'][number]) {
     if (this.isChordView(view)) {
@@ -334,6 +350,12 @@ export class SongViewComponent implements OnInit, OnDestroy {
     this.draftKeyMinor = key.minor;
     // JSON copy so typing in edit mode never changes the saved song on screen.
     this.draftViews = JSON.parse(JSON.stringify(this.tabViews()));
+    // Guitar views start on "No Capo" when no capo has been saved yet.
+    for (const view of this.draftViews) {
+      if (this.isGuitarView(view)) {
+        view.capo = view.capo ?? 0;
+      }
+    }
     this.message.set('');
     this.editTarget.set(target);
     if (target === 'song' && !this.contextSetlist()) {
@@ -526,6 +548,13 @@ export class SongViewComponent implements OnInit, OnDestroy {
       for (const section of draft.sections) {
         section.content = capitalizeChords(section.content || '');
       }
+    }
+    // 0. Save the capo if it changed (guitar views only).
+    if (this.isGuitarView(draft)) {
+      this.tidyCapo(draft);
+    }
+    if (this.isGuitarView(draft) && Number(draft.capo || 0) !== (saved?.capo || 0)) {
+      await lastValueFrom(this.api.updateViewCapo(song._id, instrument, Number(draft.capo || 0)));
     }
     // 1. Delete sections that were removed from the draft.
     for (const section of savedSections) {

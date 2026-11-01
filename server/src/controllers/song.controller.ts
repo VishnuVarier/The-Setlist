@@ -13,6 +13,7 @@ import {
   updateSection,
   updateSongStructure,
   updateSongView,
+  setViewCapo,
 } from '../services/song.service.js';
 
 const userIdInput = z.preprocess((value) => {
@@ -83,6 +84,19 @@ export const getSongsForBand: RequestHandler = async (request, response) => {
 // Create a song after validating all submitted fields.
 export const postSong: RequestHandler = async (request, response) => {
   response.status(201).json(await createSong(songInput.parse(request.body), request.user!.id));
+};
+
+// Set the capo fret (0–11) on one guitar view.
+export const patchViewCapo: RequestHandler = async (request, response) => {
+  const input = z.object({ capo: z.number().int().min(0).max(11) }).parse(request.body);
+  response.json(
+    await setViewCapo(
+      String(request.params.id),
+      request.user!.id,
+      String(request.params.instrument),
+      input.capo,
+    ),
+  );
 };
 
 // Update one instrument-specific song view.

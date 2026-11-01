@@ -188,6 +188,21 @@ function defaultViewType(instrument: string) {
   return 'notes';
 }
 
+// Set the capo fret on a guitar view (0 = no capo), creating the view first if needed.
+export async function setViewCapo(id: string, userId: string, instrument: string, capo: number) {
+  const { song, view: existingView } = await loadEditableView(id, userId, instrument);
+  if (!instrument.toLowerCase().includes('guitar')) {
+    throw new AppError(400, 'Only guitar views have a capo');
+  }
+  let view = existingView;
+  if (!view) {
+    song.views.push({ instrument, type: defaultViewType(instrument), sections: [] });
+    view = song.views[song.views.length - 1];
+  }
+  view.capo = capo;
+  return song.save();
+}
+
 // Find one section inside a view or fail with 404.
 function findSection(
   view: { sections: Array<{ id?: string | null }> } | undefined,

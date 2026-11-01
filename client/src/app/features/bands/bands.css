@@ -38,6 +38,13 @@
   color: var(--color-text-muted);
 }
 
+/* Band name and member names are centred under the photo; the name is a bit larger. */
+.band-grid .band-card {
+  text-align: center;
+}
+.band-grid .band-card h3 {
+  font-size: 1.35rem;
+}
 @media (max-width: 420px) {
   .band-grid {
     grid-template-columns: 1fr;
@@ -82,10 +89,10 @@
   margin-bottom: 1.5rem;
 }
 
-/* Member names as a short bullet list on the band card. */
+/* Member names as a short centred list on the band card (no indent, so it stays centred). */
 .card-members {
   margin: 0.5rem 0;
-  padding-left: 1.25rem;
+  padding: 0;
 }
 
 /* Cards lift slightly when you point at them. */

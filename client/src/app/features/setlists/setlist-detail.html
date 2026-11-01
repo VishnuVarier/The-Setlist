@@ -80,8 +80,22 @@
                   {{ songDuration(song.songId) }}
                 </span>
                 <div class="song-buttons">
-                  <button type="button" (click)="changeKey(index, -1)">−</button>
-                  <button type="button" (click)="changeKey(index, 1)">+</button>
+                  <button
+                    type="button"
+                    [disabled]="index === 0"
+                    [attr.aria-label]="'Move ' + songTitle(song.songId) + ' up'"
+                    (click)="moveSong(index, -1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="index === draftSongs.length - 1"
+                    [attr.aria-label]="'Move ' + songTitle(song.songId) + ' down'"
+                    (click)="moveSong(index, 1)"
+                  >
+                    ↓
+                  </button>
                   <button type="button" class="danger" (click)="removeSong(index)">Remove</button>
                 </div>
               </li>
