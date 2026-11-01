@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpInterceptorFn, HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthService, SKIP_AUTH } from './auth';
 import { catchError, switchMap, throwError } from 'rxjs';
 
@@ -103,12 +104,19 @@ export interface BandInvite {
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (request.context.get(SKIP_AUTH)) return next(request);
   const auth = inject(AuthService);
+  const router = inject(Router);
   const token = auth.token();
   const authorized = token
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : request;
   return next(authorized).pipe(
     catchError((error) => {
+      // The server wants a new password first: send the user to the set-password page.
+      if (error.status === 403 && error.error?.code === 'PASSWORD_CHANGE_REQUIRED') {
+        auth.setMustChangePassword(true);
+        router.navigateByUrl('/set-password');
+        return throwError(() => error);
+      }
       if (error.status !== 401 || !auth.hasRefreshToken()) {
         if (error.status === 401) auth.clearSession();
         return throwError(() => error);
@@ -159,7 +167,11 @@ export class ApiService {
   }
   // Change the logged-in user's password; the reply holds fresh tokens.
   changePassword(currentPassword: string, newPassword: string) {
-    return this.http.post<{ accessToken: string; refreshToken: string }>('/api/account/password', {
+    return this.http.post<{
+      accessToken: string;
+      refreshToken: string;
+      mustChangePassword: boolean;
+    }>('/api/auth/change-password', {
       currentPassword,
       newPassword,
     });
@@ -168,9 +180,9 @@ export class ApiService {
   accountDeletionPreview() {
     return this.http.get<AccountDeletionPreview>('/api/account/deletion-preview');
   }
-  // Delete the logged-in account; the server re-checks the typed email.
-  deleteAccount(email: string) {
-    return this.http.delete<void>('/api/account', { body: { email } });
+  // Delete the logged-in account; the server re-checks the typed email and password.
+  deleteAccount(email: string, currentPassword: string) {
+    return this.http.delete<void>('/api/account', { body: { email, currentPassword } });
   }
   // List invitations sent to the logged-in user.
   myInvites() {

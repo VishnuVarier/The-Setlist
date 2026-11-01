@@ -15,7 +15,7 @@ import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog';
 export class AppComponent {
   // Whether the Options menu panel is open.
   menuOpen = signal(false);
-  // The sign-in page has no header.
+  // The sign-in and set-password pages have no header.
   onAuthPage = signal(false);
   @ViewChild('optionsMenu') optionsMenu?: ElementRef<HTMLElement>;
 
@@ -36,7 +36,9 @@ export class AppComponent {
         this.menuOpen.set(false);
       }
       if (event instanceof NavigationEnd) {
-        this.onAuthPage.set(event.urlAfterRedirects.startsWith('/auth'));
+        // The set-password page also hides the header, so nothing else shows until it is done.
+        const url = event.urlAfterRedirects;
+        this.onAuthPage.set(url.startsWith('/auth') || url.startsWith('/set-password'));
       }
     });
   }

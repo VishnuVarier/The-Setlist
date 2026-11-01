@@ -80,3 +80,4 @@ One web service: Express serves the API and the built Angular client.
 - Start command: `npm start`
 - Health check path: `/health`
 - Environment variables (set values in the Render dashboard): `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `CLIENT_ORIGIN` (Render sets `PORT` itself)
+- Also set `NODE_ENV=production` (Express then hides its own error details). JWT secrets must be at least 32 characters or the server will not start.

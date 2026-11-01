@@ -20,6 +20,7 @@ export class AccountComponent implements OnInit {
   currentPassword = '';
   newPassword = '';
   confirmPassword = '';
+  deletePassword = '';
   nameMessage = signal('');
   nameMessageType = signal<'success' | 'error'>('success');
   passwordMessage = signal('');
@@ -62,8 +63,8 @@ export class AccountComponent implements OnInit {
 
   // Change the password after checking the two new boxes match.
   savePassword() {
-    if (this.newPassword.length < 8) {
-      this.showPasswordError('New password must be at least 8 characters.');
+    if (this.newPassword.length < 10) {
+      this.showPasswordError('New password must be at least 10 characters.');
       return;
     }
     if (this.newPassword !== this.confirmPassword) {
@@ -92,6 +93,15 @@ export class AccountComponent implements OnInit {
   // Load the deletion preview, ask for the full email, then delete the account.
   startDeleteAccount() {
     const email = this.auth.currentUser()?.email || '';
+    if (!this.deletePassword) {
+      this.confirmDialog.open({
+        title: 'Password needed',
+        message: 'Enter your current password to delete your account.',
+        hideConfirm: true,
+        cancelLabel: 'Close',
+      });
+      return;
+    }
     this.api.accountDeletionPreview().subscribe({
       next: async (preview) => {
         if (preview.blockers.length) {
@@ -145,7 +155,7 @@ export class AccountComponent implements OnInit {
 
   // Delete the account, then clear everything local and go to the sign-in page.
   private deleteAccount(email: string) {
-    this.api.deleteAccount(email).subscribe({
+    this.api.deleteAccount(email, this.deletePassword).subscribe({
       next: () => {
         this.auth.clearSession();
         this.liveUpdates.disconnect();

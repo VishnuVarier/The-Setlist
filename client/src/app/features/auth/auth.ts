@@ -11,12 +11,10 @@ import { AuthService } from '../../core/auth';
   styleUrl: './auth.css',
 })
 export class AuthComponent implements OnDestroy {
-  name = '';
   email = '';
   password = '';
   message = signal('');
   messageType = signal<'success' | 'error'>('success');
-  registering = false;
   private messageTimer?: ReturnType<typeof setTimeout>;
   constructor(
     private readonly auth: AuthService,
@@ -31,23 +29,18 @@ export class AuthComponent implements OnDestroy {
   // Submit the form and display the server's useful validation message when it rejects input.
   submit() {
     this.showMessage('', 'success');
-    if (this.registering && !this.name.trim()) {
-      this.showMessage('Name is required.', 'error');
-      return;
-    }
     if (!this.email.trim()) {
       this.showMessage('Email is required.', 'error');
       return;
     }
-    if (this.password.length < 8) {
-      this.showMessage('Password must be at least 8 characters.', 'error');
+    if (!this.password) {
+      this.showMessage('Password is required.', 'error');
       return;
     }
-    const request = this.registering
-      ? this.auth.register(this.name.trim(), this.email.trim(), this.password)
-      : this.auth.login(this.email.trim(), this.password);
-    request.subscribe({
-      next: () => this.router.navigateByUrl('/bands'),
+    this.auth.login(this.email.trim(), this.password).subscribe({
+      // Users with a temporary password must pick a new one first.
+      next: (result) =>
+        this.router.navigateByUrl(result.mustChangePassword ? '/set-password' : '/bands'),
       error: (error) => this.showError(error),
     });
   }
@@ -61,10 +54,7 @@ export class AuthComponent implements OnDestroy {
     this.showMessage(
       issue?.message
         ? `${issue.path?.join('.') || 'Field'}: ${issue.message}`
-        : error.error?.message ||
-            (error.status === 409
-              ? 'That email is already registered.'
-              : 'Please check your details and try again.'),
+        : error.error?.message || 'Please check your details and try again.',
       'error',
     );
   }

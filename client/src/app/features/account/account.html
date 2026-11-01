@@ -33,7 +33,7 @@
       />
     </label>
     <label>
-      New password (at least 8 characters)
+      New password (at least 10 characters)
       <input
         [(ngModel)]="newPassword"
         name="newPassword"
@@ -65,5 +65,14 @@
 
   <h4>Delete account</h4>
   <p class="muted">Permanently delete your account. You will see exactly what happens first.</p>
+  <label>
+    Current password
+    <input
+      [(ngModel)]="deletePassword"
+      name="deletePassword"
+      type="password"
+      autocomplete="current-password"
+    />
+  </label>
   <button type="button" class="danger" (click)="startDeleteAccount()">Delete account</button>
 </div>

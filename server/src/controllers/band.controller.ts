@@ -64,6 +64,8 @@ export const getBandPhotoById: RequestHandler = async (request, response) => {
   const band = await getBandPhoto(String(request.params.id));
   if (!band?.photo?.data || !band.photo.contentType)
     throw new AppError(404, 'Band photo not found');
+  // Tell the browser not to guess a different file type from the bytes.
+  response.setHeader('X-Content-Type-Options', 'nosniff');
   response.type(band.photo.contentType).send(band.photo.data);
 };
 

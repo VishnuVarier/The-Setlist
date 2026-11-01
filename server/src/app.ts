@@ -1,5 +1,6 @@
 import express, { type Express } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
@@ -43,8 +44,12 @@ export function createApp() {
   const app = express();
   // API responses must always reach Angular with their JSON body instead of becoming browser 304 responses.
   app.set('etag', false);
+  // Render sits in front of the app as one proxy, so trust it for the real client IP.
+  app.set('trust proxy', 1);
+  // Helmet adds safe HTTP headers. The strict Content-Security-Policy is off for now.
+  app.use(helmet({ contentSecurityPolicy: false }));
   app.use(cors({ origin: env.CLIENT_ORIGIN }));
-  app.use(express.json());
+  app.use(express.json({ limit: '100kb' }));
   app.get('/health', (_request, response) => response.json({ ok: true }));
   app.use('/api', (_request, response, next) => {
     response.setHeader('Cache-Control', 'no-store');

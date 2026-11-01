@@ -7,6 +7,7 @@ export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
   user: { id: string; name: string; email: string };
+  mustChangePassword: boolean;
 }
 export const SKIP_AUTH = new HttpContextToken(() => false);
 
@@ -15,6 +16,8 @@ export class AuthService {
   private readonly tokenKey = 'setlist-access-token';
   private readonly refreshKey = 'setlist-refresh-token';
   private readonly userKey = 'setlist-current-user';
+  private readonly mustChangeKey = 'setlist-must-change-password';
+  readonly mustChangePassword = signal(localStorage.getItem(this.mustChangeKey) === 'true');
   readonly loggedIn = signal(Boolean(localStorage.getItem(this.tokenKey)));
   readonly currentUser = signal<AuthResponse['user'] | null>(this.readStoredUser());
   constructor(private readonly http: HttpClient) {}
@@ -26,18 +29,11 @@ export class AuthService {
       .pipe(tap((result) => this.saveTokens(result)));
   }
 
-  // Send registration details to the API and save the returned tokens.
-  register(name: string, email: string, password: string) {
-    return this.http
-      .post<AuthResponse>('/api/auth/register', { name, email, password })
-      .pipe(tap((result) => this.saveTokens(result)));
-  }
-
   // Ask the server for a new access token when the old one expires.
   refresh() {
     const refreshToken = localStorage.getItem(this.refreshKey);
     return this.http
-      .post<{ accessToken: string; refreshToken: string }>(
+      .post<{ accessToken: string; refreshToken: string; mustChangePassword: boolean }>(
         '/api/auth/refresh',
         { refreshToken },
         { context: new HttpContext().set(SKIP_AUTH, true) },
@@ -46,14 +42,34 @@ export class AuthService {
         tap((result) => {
           localStorage.setItem(this.tokenKey, result.accessToken);
           localStorage.setItem(this.refreshKey, result.refreshToken);
+          this.setMustChangePassword(result.mustChangePassword);
           this.loggedIn.set(true);
         }),
       );
   }
 
-  // Remove the local token and update the logged-in state.
+  // Tell the server to forget this device's refresh token, then clear the local session.
   logout() {
+    const refreshToken = localStorage.getItem(this.refreshKey);
+    if (refreshToken && this.token()) {
+      this.http
+        .post(
+          '/api/auth/logout',
+          { refreshToken },
+          {
+            context: new HttpContext().set(SKIP_AUTH, true),
+            headers: { Authorization: `Bearer ${this.token()}` },
+          },
+        )
+        .subscribe({ error: () => undefined });
+    }
     this.clearSession();
+  }
+
+  // Remember whether the user must replace a temporary password.
+  setMustChangePassword(value: boolean) {
+    localStorage.setItem(this.mustChangeKey, String(value));
+    this.mustChangePassword.set(value);
   }
 
   // Clear all client session state after sign out or an unrecoverable 401 response.
@@ -61,6 +77,8 @@ export class AuthService {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.refreshKey);
     localStorage.removeItem(this.userKey);
+    localStorage.removeItem(this.mustChangeKey);
+    this.mustChangePassword.set(false);
     this.loggedIn.set(false);
     this.currentUser.set(null);
   }
@@ -72,9 +90,10 @@ export class AuthService {
   }
 
   // Save the fresh tokens the server sends after a password change.
-  storeTokens(tokens: { accessToken: string; refreshToken: string }) {
+  storeTokens(tokens: { accessToken: string; refreshToken: string; mustChangePassword: boolean }) {
     localStorage.setItem(this.tokenKey, tokens.accessToken);
     localStorage.setItem(this.refreshKey, tokens.refreshToken);
+    this.setMustChangePassword(tokens.mustChangePassword);
   }
 
   // Read the current access token for the HTTP interceptor.
@@ -89,6 +108,7 @@ export class AuthService {
     localStorage.setItem(this.tokenKey, result.accessToken);
     localStorage.setItem(this.refreshKey, result.refreshToken);
     localStorage.setItem(this.userKey, JSON.stringify(result.user));
+    this.setMustChangePassword(result.mustChangePassword);
     this.loggedIn.set(true);
     this.currentUser.set(result.user);
   }
@@ -103,6 +123,19 @@ export class AuthService {
 
 // Keep protected screens inaccessible until the musician signs in.
 export const authGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  if (!auth.loggedIn()) {
+    return inject(Router).createUrlTree(['/auth']);
+  }
+  // A temporary password must be replaced before using the app.
+  if (auth.mustChangePassword()) {
+    return inject(Router).createUrlTree(['/set-password']);
+  }
+  return true;
+};
+
+// Let only signed-in users open the set-password page.
+export const setPasswordGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.loggedIn() || inject(Router).createUrlTree(['/auth']);
 };

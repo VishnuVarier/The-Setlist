@@ -6,6 +6,10 @@ const userSchema = new Schema({
   passwordHash: { type: String, required: true },
   defaultInstrument: { type: String, required: false },
   refreshTokens: { type: [String], default: [] },
+  // True when an administrator set a temporary password the user must replace.
+  mustChangePassword: { type: Boolean, default: false },
+  // A disabled account cannot sign in or use the API.
+  disabled: { type: Boolean, default: false },
 });
 
 export type UserDocument = InferSchemaType<typeof userSchema>;

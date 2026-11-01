@@ -3,6 +3,7 @@ import { Invite } from '../models/Invite.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { Setlist } from '../models/Setlist.js';
 import { Song } from '../models/Song.js';
+import { disconnectUserSockets } from '../sockets/index.js';
 
 // Tidy an instrument name: trim, single spaces, "Title Case" ("acoustic  guitar" -> "Acoustic Guitar").
 export function formatInstrumentName(name: string) {
@@ -174,8 +175,33 @@ export function updateBand(bandId: string, name: string) {
   ).populate('members.userId', 'name email');
 }
 
-// Store an approved image in MongoDB memory-backed data.
-export function updateBandPhoto(bandId: string, data: Buffer, contentType: string) {
+// Work out the real image type from the file's first bytes (its "signature"), or null if unknown.
+function detectImageType(data: Buffer) {
+  // JPEG files start with FF D8 FF.
+  if (data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  // PNG files start with 89 50 4E 47 0D 0A 1A 0A.
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (data.subarray(0, 8).equals(pngSignature)) {
+    return 'image/png';
+  }
+  // WebP files start with "RIFF", 4 size bytes, then "WEBP".
+  const isRiff = data.subarray(0, 4).toString('latin1') === 'RIFF';
+  const isWebp = data.subarray(8, 12).toString('latin1') === 'WEBP';
+  if (isRiff && isWebp) {
+    return 'image/webp';
+  }
+  return null;
+}
+
+// Check the file really is a JPEG, PNG or WebP image, then store it with its real type.
+export function updateBandPhoto(bandId: string, data: Buffer, reportedType: string) {
+  const contentType = detectImageType(data);
+  // The browser's reported type must match what the bytes say.
+  if (!contentType || contentType !== reportedType) {
+    throw new AppError(400, 'A JPEG, PNG, or WebP photo is required');
+  }
   return Band.findByIdAndUpdate(
     bandId,
     { photo: { data, contentType } },
@@ -234,5 +260,8 @@ export async function removeBandMember(bandId: string, userId: string) {
   await band.save();
   // They no longer play in this band's setlists either.
   await Setlist.updateMany({ bandId, members: userId }, { $pull: { members: userId } });
+  // Close their live-update sockets so they stop hearing this band's changes.
+  // The app reconnects on the next band page and can only rejoin bands they still belong to.
+  disconnectUserSockets(userId);
   return band;
 }

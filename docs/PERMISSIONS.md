@@ -24,3 +24,10 @@ The server implementation is centralized in [`server/src/permissions.ts`](../ser
 People join a band only by accepting an invite (`/api/bands/:bandId/invites`, admin only, 20 per band per hour); there is no direct add-by-email. `DELETE /api/account` re-checks the typed email and the last-admin rule on the server (5 attempts per user per hour); a deleted user's tokens get 401.
 
 A band must always retain at least one admin. Role changes and member removal reject an operation that would remove the last admin.
+
+## Accounts (invite-only)
+
+- There is no self-registration; an administrator creates accounts. Users have `disabled` and `mustChangePassword` flags.
+- `requireAuth` and socket auth reload the user on every request: deleted or disabled users get 401 at once; a disabled user with the right password gets 403 at login and refresh tokens are revoked.
+- While `mustChangePassword` is true, every authenticated endpoint except `POST /api/auth/change-password`, `GET /api/auth/me` and `POST /api/auth/logout` returns 403 `{ code: 'PASSWORD_CHANGE_REQUIRED' }`.
+- Deleting your account needs the typed email and your current password (checked on the server).

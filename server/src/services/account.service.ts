@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { Band } from '../models/Band.js';
 import { Invite } from '../models/Invite.js';
 import { Setlist } from '../models/Setlist.js';
@@ -51,11 +52,14 @@ export async function getDeletionPreview(userId: string) {
 // Delete the logged-in user's account after re-checking everything on the server.
 // Order: memberships first, user document last, so a failure part-way never leaves
 // band members pointing at a user that no longer exists (a retry simply continues).
-export async function deleteAccount(userId: string, typedEmail: string) {
-  const user = await User.findById(userId).select('email');
+export async function deleteAccount(userId: string, typedEmail: string, currentPassword: string) {
+  const user = await User.findById(userId).select('email passwordHash');
   if (!user) throw new AppError(401, 'Authentication required');
   if (typedEmail.trim().toLowerCase() !== user.email.toLowerCase()) {
     throw new AppError(400, 'Email does not match');
+  }
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    throw new AppError(400, 'Current password is incorrect');
   }
   const plan = await buildDeletionPlan(userId);
   if (plan.blockers.length) {

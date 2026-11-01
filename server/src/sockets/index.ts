@@ -16,15 +16,19 @@ export function createSocketServer(httpServer: HttpServer) {
     if (!token) return next(new Error('Authentication required'));
     let userId: string;
     try {
-      const payload = jwt.verify(token.replace('Bearer ', ''), env.JWT_ACCESS_SECRET) as {
+      const payload = jwt.verify(token.replace('Bearer ', ''), env.JWT_ACCESS_SECRET, {
+        algorithms: ['HS256'],
+      }) as {
         sub: string;
       };
       userId = payload.sub;
     } catch {
       return next(new Error('Invalid access token'));
     }
-    // Tokens of a deleted account must not open a socket.
-    if (!(await User.exists({ _id: userId }))) return next(new Error('Invalid access token'));
+    // Tokens of a deleted or disabled account must not open a socket.
+    if (!(await User.exists({ _id: userId, disabled: { $ne: true } }))) {
+      return next(new Error('Invalid access token'));
+    }
     socket.data.userId = userId;
     return next();
   });
@@ -32,6 +36,14 @@ export function createSocketServer(httpServer: HttpServer) {
   socketServer.on('connection', (socket) => {
     // A personal room so all of one user's sockets can be disconnected together.
     socket.join(`user:${socket.data.userId}`);
+    // Before every event, check the account still exists and is not disabled.
+    socket.use(async (_event, next) => {
+      if (await User.exists({ _id: socket.data.userId, disabled: { $ne: true } })) {
+        next();
+        return;
+      }
+      socket.disconnect(true);
+    });
     socket.on('band:join', async (bandId: string) => {
       if (await userIsBandMember(bandId, socket.data.userId)) socket.join(`band:${bandId}`);
       else socket.emit('socket:error', { message: 'You are not a member of this band.' });

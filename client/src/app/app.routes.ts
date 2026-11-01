@@ -7,7 +7,8 @@ import { SongEditorComponent } from './features/songs/song-editor/song-editor';
 import { SetlistDetailComponent } from './features/setlists/setlist-detail';
 import { SetlistCreateComponent } from './features/setlists/setlist-create';
 import { SongListComponent } from './features/songs/song-list/song-list';
-import { authGuard } from './core/auth';
+import { authGuard, setPasswordGuard } from './core/auth';
+import { SetPasswordComponent } from './features/auth/set-password';
 import { SettingsComponent } from './features/settings/settings';
 import { BandLayoutComponent } from './features/band/band-layout';
 import { BandMembersComponent } from './features/band/band-members';
@@ -16,6 +17,7 @@ import { BandSettingsComponent } from './features/band/band-settings';
 export const routes: Routes = [
   { path: '', redirectTo: 'bands', pathMatch: 'full' },
   { path: 'auth', component: AuthComponent },
+  { path: 'set-password', component: SetPasswordComponent, canActivate: [setPasswordGuard] },
   { path: 'bands', component: BandsComponent, canActivate: [authGuard] },
   { path: 'settings', component: SettingsComponent, canActivate: [authGuard] },
   { path: 'account', redirectTo: 'settings' },
