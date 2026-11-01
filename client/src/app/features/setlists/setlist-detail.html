@@ -4,14 +4,29 @@
     <a class="back-link detail-back" [routerLink]="['/bands', current.bandId, 'setlists']">
       ← {{ bandName() || 'Band' }} setlists
     </a>
-    <!-- Overview card: name, venue, date, song count and total time. -->
+    <!-- Overview card: name with Edit/Delete on the right, details, and performers. -->
     <header class="info-card">
-      <h2>{{ current.name }}</h2>
+      <div class="card-title-row">
+        <h2>{{ current.name }}</h2>
+        @if (!editingDetails()) {
+          <div class="card-title-actions">
+            @if (canEdit()) {
+              <button type="button" (click)="startEditDetails()">Edit</button>
+            }
+            @if (isAdmin()) {
+              <button type="button" class="danger" (click)="deleteSetlist()">Delete</button>
+            }
+          </div>
+        }
+      </div>
       <p>
         {{ current.venue || 'No venue' }} · {{ dateLabel(current.date) }} ·
         {{ plural(editingDetails() ? draftSongs.length : current.songs?.length || 0, 'song') }} ·
         Total duration: {{ durationLabel() }}
       </p>
+      @if (!editingDetails()) {
+        <p>Performers: {{ setlistMemberNames() || 'None chosen yet' }}</p>
+      }
     </header>
 
     @if (editingDetails()) {
@@ -94,20 +109,6 @@
         </div>
       </form>
     } @else {
-      <div class="detail-actions">
-        @if (canEdit()) {
-          <button type="button" (click)="startEditDetails()">Edit setlist</button>
-        }
-        @if (isAdmin()) {
-          <button type="button" class="danger" (click)="deleteSetlist()">Delete setlist</button>
-        }
-      </div>
-
-      <section class="info-card">
-        <h3>Performers</h3>
-        <p>{{ setlistMemberNames() || 'None chosen yet' }}</p>
-      </section>
-
       <section class="info-card">
         <h3>Songs</h3>
         @if (!current.songs?.length) {

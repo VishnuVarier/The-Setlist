@@ -319,18 +319,37 @@ export class ApiService {
   ) {
     return this.http.patch<Song>(`/api/songs/${id}/views/${instrument}`, { type, sections });
   }
-  // Save only the changed song lineup, duration (null clears it) and/or original key.
+  // Save only the changed song details; null clears the duration or tempo.
   updateSongStructure(
     id: string,
-    changes: { lineup?: Song['lineup']; durationSeconds?: number | null; originalKey?: string },
+    changes: {
+      title?: string;
+      artist?: string;
+      tempo?: number | null;
+      lineup?: Song['lineup'];
+      durationSeconds?: number | null;
+      originalKey?: string;
+    },
   ) {
     const body: {
+      title?: string;
+      artist?: string;
+      tempo?: number | null;
       lineup?: Array<{ userId: string; instrument: string }>;
       durationSeconds?: number | null;
       originalKey?: string;
     } = {};
     if (changes.originalKey) {
       body.originalKey = changes.originalKey;
+    }
+    if (changes.title !== undefined) {
+      body.title = changes.title;
+    }
+    if (changes.artist !== undefined) {
+      body.artist = changes.artist;
+    }
+    if (changes.tempo !== undefined) {
+      body.tempo = changes.tempo;
     }
     if (changes.lineup) {
       body.lineup = changes.lineup.map((entry) => ({

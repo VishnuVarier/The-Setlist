@@ -113,20 +113,26 @@ export const patchView: RequestHandler = async (request, response) => {
   );
 };
 
-// Update the song lineup, duration and/or original key (admins only).
+// Update the song title, artist, tempo, lineup, duration and/or original key (admins only).
 export const patchStructure: RequestHandler = async (request, response) => {
   const input = z
     .object({
+      title: z.string().trim().min(1, 'Title is required').optional(),
+      artist: z.string().trim().optional(),
+      tempo: z.number().int().min(20).max(300).nullable().optional(),
       lineup: z.array(lineupInput).optional(),
       durationSeconds: z.number().int().min(0).max(59999).nullable().optional(),
       originalKey: z.string().trim().min(1).optional(),
     })
     .refine(
       (value) =>
+        value.title !== undefined ||
+        value.artist !== undefined ||
+        value.tempo !== undefined ||
         value.lineup !== undefined ||
         value.durationSeconds !== undefined ||
         value.originalKey !== undefined,
-      'Send a lineup, a duration or a key',
+      'Send at least one song detail to change',
     )
     .parse(request.body);
   response.json(await updateSongStructure(String(request.params.id), request.user!.id, input));

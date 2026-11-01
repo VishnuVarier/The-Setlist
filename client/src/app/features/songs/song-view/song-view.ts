@@ -46,10 +46,15 @@ export class SongViewComponent implements OnInit, OnDestroy {
   band = signal<Band | undefined>(undefined);
   contextSetlist = signal<Setlist | undefined>(undefined);
   containingSetlists = signal<Setlist[]>([]);
+  // All of the band's setlists, loaded when editing so the song can be added to one.
+  bandSetlists = signal<Setlist[]>([]);
+  addSetlistId = '';
+  addingToSetlist = signal(false);
   selectedInstrument = signal('');
   canSave = signal(false);
   previewKey = signal('');
-  previewSemitones = signal(0);
+  // Semitones being previewed with the transpose box; null when nothing is previewed.
+  previewSemitones = signal<number | null>(null);
   // What is being edited: the song itself, the instrument views, or nothing.
   editTarget = signal<'song' | 'view' | null>(null);
   saving = signal(false);
@@ -62,6 +67,10 @@ export class SongViewComponent implements OnInit, OnDestroy {
   // Duration boxes while editing the song (text, digits only).
   draftMinutes = signal('');
   draftSeconds = signal('');
+  // Title, artist and tempo boxes while editing the song (tempo is text, digits only).
+  draftTitle = '';
+  draftArtist = '';
+  draftTempo = '';
   draftKeyRoot = 'C';
   draftKeyMinor = false;
   keyRoots = KEY_ROOTS;
@@ -173,10 +182,10 @@ export class SongViewComponent implements OnInit, OnDestroy {
     return [...ownViews, ...otherViews];
   }
 
-  // Pick the default view type for an instrument (guitar=chords, vocals=lyrics, others=notes).
+  // Pick the default view type for an instrument (guitar/keyboard=chords, vocals=lyrics, others=notes).
   private defaultViewType(instrument: string) {
     const name = instrument.toLowerCase();
-    if (name === 'guitar') {
+    if (name.includes('guitar') || name.includes('keyboard')) {
       return 'chords';
     }
     if (name === 'vocals') {
@@ -209,16 +218,22 @@ export class SongViewComponent implements OnInit, OnDestroy {
     return capitalize(text);
   }
 
+  // True for views that hold chords: chord views, and any guitar or keyboard view (e.g. "Rhythm Guitar").
+  isChordView(view: SongView) {
+    const name = view.instrument.toLowerCase();
+    return view.type === 'chords' || name.includes('guitar') || name.includes('keyboard');
+  }
+
   // In a chord view: capitalize chord names after typing ("bm" becomes "Bm").
   tidyChords(view: SongView, section: SongView['sections'][number]) {
-    if (view.type === 'chords') {
+    if (this.isChordView(view)) {
       section.content = capitalizeChords(section.content || '');
     }
   }
 
   // Words in a chord section that are not chord names (they will not be transposed).
   nonChords(view: SongView, section: SongView['sections'][number]) {
-    if (view.type !== 'chords') return [];
+    if (!this.isChordView(view)) return [];
     return findNonChords(section.content || '');
   }
 
@@ -311,6 +326,9 @@ export class SongViewComponent implements OnInit, OnDestroy {
     const parts = durationToParts(song.durationSeconds);
     this.draftMinutes.set(parts.minutes);
     this.draftSeconds.set(parts.seconds);
+    this.draftTitle = song.title;
+    this.draftArtist = song.artist || '';
+    this.draftTempo = song.tempo ? String(song.tempo) : '';
     const key = splitKey(song.originalKey);
     this.draftKeyRoot = key.root;
     this.draftKeyMinor = key.minor;
@@ -318,11 +336,74 @@ export class SongViewComponent implements OnInit, OnDestroy {
     this.draftViews = JSON.parse(JSON.stringify(this.tabViews()));
     this.message.set('');
     this.editTarget.set(target);
+    if (target === 'song' && !this.contextSetlist()) {
+      this.loadBandSetlists(song.bandId);
+    }
+  }
+
+  // Load the band's setlists for the "Add to setlist" dropdown.
+  private loadBandSetlists(bandId: string) {
+    this.addSetlistId = '';
+    this.api.setlists(bandId).subscribe({
+      next: (setlists) => this.bandSetlists.set(setlists),
+      error: (error) =>
+        this.showMessage(error.error?.message || 'Could not load the setlists.', 'error', 'key'),
+    });
+  }
+
+  // Return a setlist entry's song id as a plain string (never the populated object).
+  private entrySongId(entry: NonNullable<Setlist['songs']>[number]) {
+    return String(typeof entry.songId === 'string' ? entry.songId : entry.songId._id);
+  }
+
+  // The band's setlists that do not have this song yet.
+  setlistsWithoutSong() {
+    const songId = this.song()?._id;
+    return this.bandSetlists().filter(
+      (setlist) => !(setlist.songs || []).some((entry) => this.entrySongId(entry) === songId),
+    );
+  }
+
+  // Add this song to the end of the chosen setlist (saved straight away, ids only).
+  addToSetlist() {
+    const song = this.song();
+    const setlist = this.bandSetlists().find((item) => item._id === this.addSetlistId);
+    if (!song || !setlist || this.addingToSetlist()) return;
+    const songs = (setlist.songs || []).map((entry, index) => ({
+      songId: this.entrySongId(entry),
+      order: index + 1,
+      notes: entry.notes,
+      transposeSemitones: entry.transposeSemitones || 0,
+    }));
+    songs.push({
+      songId: song._id,
+      order: songs.length + 1,
+      notes: undefined,
+      transposeSemitones: 0,
+    });
+    this.addingToSetlist.set(true);
+    this.api.updateSetlistDetails(setlist._id, { songs }).subscribe({
+      next: (updated) => {
+        this.addingToSetlist.set(false);
+        this.addSetlistId = '';
+        // Swap in the updated setlist so it drops out of the dropdown.
+        this.bandSetlists.update((list) =>
+          list.map((item) => (item._id === updated._id ? updated : item)),
+        );
+        this.containingSetlists.update((list) => [...list, updated]);
+        this.showMessage(`Added to "${setlist.name}".`, 'success', 'key');
+      },
+      error: (error) => {
+        this.addingToSetlist.set(false);
+        this.showMessage(error.error?.message || 'Could not add to the setlist.', 'error', 'key');
+      },
+    });
   }
 
   // Throw away the drafts and go back to read mode.
   cancelEdit() {
     this.editTarget.set(null);
+    this.clearPreview();
     this.message.set('');
   }
 
@@ -338,6 +419,11 @@ export class SongViewComponent implements OnInit, OnDestroy {
     const target = this.editTarget();
     let durationSeconds: number | null = null;
     if (target === 'song') {
+      const problem = this.songDetailsProblem();
+      if (problem) {
+        this.showMessage(problem, 'error');
+        return;
+      }
       try {
         durationSeconds = durationFromParts(this.draftMinutes(), this.draftSeconds());
       } catch (problem) {
@@ -358,6 +444,7 @@ export class SongViewComponent implements OnInit, OnDestroy {
       }
       this.song.set(await lastValueFrom(this.api.song(song._id)));
       this.editTarget.set(null);
+      this.clearPreview();
       this.showMessage(target === 'song' ? 'Song saved.' : 'View saved.', 'success');
     } catch (error) {
       // Reload what did get saved so pressing Save again only sends what is still missing.
@@ -369,10 +456,28 @@ export class SongViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Send the lineup, duration and/or original key only if an admin changed them.
+  // Return an error for an empty title or a tempo outside 20–300, or '' when both are fine.
+  private songDetailsProblem() {
+    if (!this.draftTitle.trim()) {
+      return 'Title is required.';
+    }
+    if (this.draftTempo && !/^\d+$/.test(this.draftTempo)) {
+      return 'Tempo must be a whole number.';
+    }
+    const tempo = Number(this.draftTempo);
+    if (this.draftTempo && (tempo < 20 || tempo > 300)) {
+      return 'Tempo must be between 20 and 300 BPM.';
+    }
+    return '';
+  }
+
+  // Send the title, artist, tempo, lineup, duration and/or original key only if an admin changed them.
   private async saveStructureChanges(song: Song, durationSeconds: number | null) {
     if (!this.isAdmin()) return;
     const changes: {
+      title?: string;
+      artist?: string;
+      tempo?: number | null;
       lineup?: Song['lineup'];
       durationSeconds?: number | null;
       originalKey?: string;
@@ -386,6 +491,19 @@ export class SongViewComponent implements OnInit, OnDestroy {
     }
     if (durationSeconds !== (song.durationSeconds ?? null)) {
       changes.durationSeconds = durationSeconds;
+    }
+    const title = this.draftTitle.trim();
+    if (title !== song.title) {
+      changes.title = title;
+    }
+    const artist = this.draftArtist.trim();
+    if (artist !== (song.artist || '')) {
+      changes.artist = artist;
+    }
+    // An empty tempo box clears the tempo (sent as null).
+    const tempo = this.draftTempo ? Number(this.draftTempo) : null;
+    if (tempo !== (song.tempo ?? null)) {
+      changes.tempo = tempo;
     }
     const key = joinKey(this.draftKeyRoot, this.draftKeyMinor);
     if (key !== song.originalKey) {
@@ -404,7 +522,7 @@ export class SongViewComponent implements OnInit, OnDestroy {
     );
     const savedSections = [...(saved?.sections || [])].sort((a, b) => a.order - b.order);
     // Chord names are always saved capitalized ("bm" -> "Bm").
-    if (draft.type === 'chords') {
+    if (this.isChordView(draft)) {
       for (const section of draft.sections) {
         section.content = capitalizeChords(section.content || '');
       }
@@ -513,7 +631,7 @@ export class SongViewComponent implements OnInit, OnDestroy {
   // Update the page after a successful key change.
   setlistTransposeSaved(setlist: Setlist) {
     this.contextSetlist.set(setlist);
-    this.previewKey.set('');
+    this.clearPreview();
     this.showMessage('Key saved for this setlist.', 'success', 'key');
   }
 
@@ -547,20 +665,28 @@ export class SongViewComponent implements OnInit, OnDestroy {
   previewed(key: string) {
     this.previewKey.set(key);
   }
+
+  // Remember the previewed semitones so the chords on the page move with the preview.
   previewedSemitones(value: number) {
     this.previewSemitones.set(value);
+  }
+
+  // Go back to showing the saved key (no preview).
+  private clearPreview() {
+    this.previewKey.set('');
+    this.previewSemitones.set(null);
   }
 
   // Show the section text with transposition applied only to chord views.
   viewText(view: Song['views'][number], sectionId: string) {
     const text = view.sections.find((section) => section.id === sectionId)?.content || '';
-    if (view.type !== 'chords') return text;
+    if (!this.isChordView(view)) return text;
     return transposeContent(text, this.transposeAmount());
   }
 
-  // How many semitones chord views are moved: the setlist's saved key, or the preview.
+  // How many semitones chord views are moved: the preview if there is one, else the setlist's saved key.
   transposeAmount() {
-    return this.contextSetlist() ? this.transposeValue() : this.previewSemitones();
+    return this.previewSemitones() ?? this.transposeValue();
   }
 
   // Return a readable performer name for the song header.

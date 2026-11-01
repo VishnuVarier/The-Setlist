@@ -81,11 +81,14 @@ export async function updateSongView(
   );
 }
 
-// Update the song lineup, duration and/or original key; only admins may change them.
+// Update the song details (title, artist, tempo, lineup, duration, key); only admins may change them.
 export async function updateSongStructure(
   id: string,
   userId: string,
   input: {
+    title?: string;
+    artist?: string;
+    tempo?: number | null;
     lineup?: Array<{ userId: string | { _id: unknown }; instrument: string }>;
     durationSeconds?: number | null;
     originalKey?: string;
@@ -119,6 +122,19 @@ export async function updateSongStructure(
   }
   if (input.originalKey !== undefined) {
     update.$set.originalKey = input.originalKey;
+  }
+  if (input.title !== undefined) {
+    update.$set.title = input.title;
+  }
+  if (input.artist !== undefined) {
+    // An empty artist means "unknown artist".
+    update.$set.artist = input.artist;
+  }
+  if (input.tempo === null) {
+    // null means "clear the tempo".
+    update.$unset.tempo = '';
+  } else if (input.tempo !== undefined) {
+    update.$set.tempo = input.tempo;
   }
   if (input.durationSeconds === null) {
     // null means "clear the duration".
@@ -159,10 +175,11 @@ async function loadEditableView(id: string, userId: string, instrument: string) 
   return { song, view };
 }
 
-// Pick the default view type for an instrument (guitar=chords, vocals=lyrics, others=notes).
+// Pick the default view type for an instrument (any guitar or keyboard=chords, vocals=lyrics, others=notes).
 function defaultViewType(instrument: string) {
   const name = instrument.toLowerCase();
-  if (name === 'guitar') {
+  // "Rhythm Guitar", "Lead Guitar" etc. are guitars too; keyboards also play chords.
+  if (name.includes('guitar') || name.includes('keyboard')) {
     return 'chords';
   }
   if (name === 'vocals') {

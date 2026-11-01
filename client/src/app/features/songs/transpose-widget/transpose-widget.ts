@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { transposeChord } from '@setlist/shared';
@@ -10,7 +10,7 @@ import { ApiService, Setlist } from '../../../core/api';
   templateUrl: './transpose-widget.html',
   styleUrl: './transpose-widget.css',
 })
-export class TransposeWidgetComponent {
+export class TransposeWidgetComponent implements OnInit {
   @Input({ required: true }) songId = '';
   @Input() baseKey = 'C';
   @Input() setlistId = '';
@@ -24,6 +24,11 @@ export class TransposeWidgetComponent {
   message = signal('');
   messageType = signal<'success' | 'error'>('success');
   constructor(private readonly api: ApiService) {}
+
+  // Start the box at the setlist's saved value, so Save does not reset the key to the original.
+  ngOnInit() {
+    this.semitones = this.transposeSemitones;
+  }
 
   // Preview the new key using the shared music theory package.
   preview() {

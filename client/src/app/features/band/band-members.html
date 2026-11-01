@@ -58,10 +58,9 @@
         </div>
         <button type="submit">Invite member</button>
       </form>
-    </section>
 
-    <section class="info-card">
-      <h3>Pending invitations</h3>
+      <!-- Pending invitations live inside the invite card. -->
+      <h4 class="pending-heading">Pending invitations</h4>
       @if (!bandInvites().length) {
         <p>No pending invitations.</p>
       }
