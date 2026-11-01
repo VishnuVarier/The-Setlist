@@ -1,0 +1,119 @@
+<section class="band-tab">
+  @if (!context.isAdmin()) {
+    <p class="error">Only band admins can change band settings.</p>
+  } @else {
+    <!-- Details: name and photo, with their own Save and Cancel. -->
+    <section class="info-card">
+      <h3>Details</h3>
+      <form (ngSubmit)="saveDetails()">
+        <label>
+          Band name
+          <input [(ngModel)]="editingName" name="editingName" required />
+        </label>
+        <label>
+          Photo
+          <input
+            #photoInput
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="choosePhoto($event)"
+          />
+        </label>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" class="secondary" (click)="cancelDetails()">Cancel</button>
+        </div>
+      </form>
+      @if (detailsMessage()) {
+        <p
+          [class.success]="detailsMessageType() === 'success'"
+          [class.error]="detailsMessageType() === 'error'"
+        >
+          {{ detailsMessage() }}
+        </p>
+      }
+    </section>
+
+    <!-- Instruments: every change saves immediately. -->
+    <section class="info-card">
+      <h3>Instruments</h3>
+      <ul class="instrument-chips">
+        @for (instrument of context.band()?.instruments ?? []; track instrument) {
+          @if (editingInstrument() === instrument) {
+            <!-- Renaming this instrument: Enter saves, Escape cancels. -->
+            <li class="chip chip-editing">
+              <input
+                class="chip-input"
+                [(ngModel)]="renameText"
+                [ngModelOptions]="{ standalone: true }"
+                maxlength="40"
+                [attr.aria-label]="'New name for ' + instrument"
+                (keydown.enter)="$event.preventDefault(); saveInstrumentName()"
+                (keydown.escape)="cancelRename()"
+              />
+              <button type="button" class="chip-save" (click)="saveInstrumentName()">Save</button>
+              <button
+                type="button"
+                class="chip-remove"
+                aria-label="Cancel"
+                (click)="cancelRename()"
+              >
+                ×
+              </button>
+            </li>
+          } @else {
+            <li class="chip">
+              {{ instrument }}
+              <button
+                type="button"
+                class="chip-remove"
+                [attr.aria-label]="'Rename ' + instrument"
+                title="Rename"
+                (click)="startRename(instrument)"
+              >
+                ✎
+              </button>
+              <button
+                type="button"
+                class="chip-remove"
+                [disabled]="(context.band()?.instruments?.length ?? 0) <= 1"
+                [attr.aria-label]="'Remove ' + instrument"
+                [title]="
+                  (context.band()?.instruments?.length ?? 0) <= 1
+                    ? 'A band needs at least one instrument'
+                    : 'Remove ' + instrument
+                "
+                (click)="removeInstrument(instrument)"
+              >
+                ×
+              </button>
+            </li>
+          }
+        }
+      </ul>
+      <form class="instrument-add" (ngSubmit)="addInstrument()">
+        <input
+          [(ngModel)]="newInstrument"
+          name="newInstrument"
+          maxlength="40"
+          placeholder="e.g. Acoustic Guitar"
+          aria-label="New instrument"
+        />
+        <button type="submit">Add</button>
+      </form>
+      @if (instrumentMessage()) {
+        <p class="error">{{ instrumentMessage() }}</p>
+      }
+    </section>
+
+    <!-- Danger zone: red outline, at the bottom. -->
+    <section class="info-card danger-zone">
+      <h3>Danger zone</h3>
+      <p>Deleting the band also deletes all of its setlists and songs. This cannot be undone.</p>
+      <button type="button" class="danger" (click)="deleteBand()">Delete band</button>
+      @if (dangerMessage()) {
+        <p class="error">{{ dangerMessage() }}</p>
+      }
+    </section>
+  }
+</section>

@@ -1,0 +1,69 @@
+<!-- Shown inside the Settings page (Account section). -->
+<div class="account-settings">
+  <h3>Account</h3>
+  <p class="muted">Signed in as {{ auth.currentUser()?.email }}</p>
+
+  <h4>Name</h4>
+  <form (ngSubmit)="saveName()">
+    <label>
+      Your name
+      <input [(ngModel)]="name" name="name" required />
+    </label>
+    <button type="submit">Save name</button>
+  </form>
+  @if (nameMessage()) {
+    <p
+      [class.success]="nameMessageType() === 'success'"
+      [class.error]="nameMessageType() === 'error'"
+    >
+      {{ nameMessage() }}
+    </p>
+  }
+
+  <h4>Password</h4>
+  <form (ngSubmit)="savePassword()">
+    <label>
+      Current password
+      <input
+        [(ngModel)]="currentPassword"
+        name="currentPassword"
+        type="password"
+        autocomplete="current-password"
+        required
+      />
+    </label>
+    <label>
+      New password (at least 8 characters)
+      <input
+        [(ngModel)]="newPassword"
+        name="newPassword"
+        type="password"
+        autocomplete="new-password"
+        required
+      />
+    </label>
+    <label>
+      Repeat new password
+      <input
+        [(ngModel)]="confirmPassword"
+        name="confirmPassword"
+        type="password"
+        autocomplete="new-password"
+        required
+      />
+    </label>
+    <button type="submit">Change password</button>
+  </form>
+  @if (passwordMessage()) {
+    <p
+      [class.success]="passwordMessageType() === 'success'"
+      [class.error]="passwordMessageType() === 'error'"
+    >
+      {{ passwordMessage() }}
+    </p>
+  }
+
+  <h4>Delete account</h4>
+  <p class="muted">Permanently delete your account. You will see exactly what happens first.</p>
+  <button type="button" class="danger" (click)="startDeleteAccount()">Delete account</button>
+</div>

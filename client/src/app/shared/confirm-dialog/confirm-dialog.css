@@ -1,0 +1,66 @@
+/* FILE: client/src/app/shared/confirm-dialog/confirm-dialog.css */
+/* PURPOSE: Style the shared confirm dialog. */
+
+/* Dark see-through layer over the whole page. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* The white box in the middle. */
+.dialog {
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: min(420px, 90vw);
+  overflow-wrap: anywhere;
+}
+
+.dialog label {
+  display: block;
+  margin: 1rem 0;
+}
+
+.dialog input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+/* Buttons on the right: Cancel then Confirm. */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* The dark layer fades in and the box grows into place. */
+.backdrop {
+  animation: backdrop-in var(--motion-normal) var(--motion-ease);
+}
+.dialog {
+  animation: dialog-in var(--motion-normal) var(--motion-ease);
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,62 @@
+<section class="page-card settings-page">
+  <a class="back-link" href="/bands" (click)="$event.preventDefault(); goBack()">← Back</a>
+  <h2>Settings</h2>
+  <div class="settings-layout">
+    <!-- Side panel (becomes a row of tabs on phones). -->
+    <nav class="settings-nav" aria-label="Settings sections">
+      <button
+        type="button"
+        [class.active]="section() === 'appearance'"
+        [attr.aria-current]="section() === 'appearance' ? 'page' : null"
+        (click)="section.set('appearance')"
+      >
+        Appearance
+      </button>
+      <button
+        type="button"
+        [class.active]="section() === 'account'"
+        [attr.aria-current]="section() === 'account' ? 'page' : null"
+        (click)="section.set('account')"
+      >
+        Account
+      </button>
+    </nav>
+
+    <div class="settings-content">
+      @if (section() === 'appearance') {
+        <h3>Appearance</h3>
+        <fieldset class="choice-group">
+          <legend>Text size</legend>
+          @for (size of textSizes; track size.value) {
+            <label class="choice">
+              <input
+                type="radio"
+                name="textSize"
+                [checked]="appearance.textSize() === size.value"
+                (change)="appearance.setTextSize(size.value)"
+              />
+              {{ size.label }}
+            </label>
+          }
+        </fieldset>
+        <fieldset class="choice-group">
+          <legend>Theme</legend>
+          @for (theme of themes; track theme.value) {
+            <label class="choice">
+              <input
+                type="radio"
+                name="theme"
+                [checked]="appearance.theme() === theme.value"
+                (change)="appearance.setTheme(theme.value)"
+              />
+              {{ theme.label }}
+            </label>
+          }
+        </fieldset>
+        <p class="muted">These choices are saved in this browser only.</p>
+      } @else {
+        <app-account />
+      }
+    </div>
+  </div>
+</section>

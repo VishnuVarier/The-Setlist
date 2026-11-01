@@ -1,0 +1,33 @@
+<!-- FILE: client/src/app/shared/confirm-dialog/confirm-dialog.html -->
+<!-- PURPOSE: Markup for the shared confirm dialog; clicking the dark backdrop cancels. -->
+@if (dialog.current(); as current) {
+  <div class="backdrop" (click)="cancel()">
+    <div class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h2>{{ current.title }}</h2>
+      <p>{{ current.message }}</p>
+      @if (current.details?.length) {
+        <ul>
+          @for (line of current.details; track $index) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      }
+      @if (current.requireText) {
+        <label>
+          Type <strong>{{ current.requireText }}</strong> to confirm
+          <input [(ngModel)]="typedText" name="confirmText" />
+        </label>
+      }
+      <div class="actions">
+        <button type="button" class="secondary" (click)="cancel()">
+          {{ current.cancelLabel || 'Cancel' }}
+        </button>
+        @if (!current.hideConfirm) {
+          <button type="button" class="danger" [disabled]="!canConfirm()" (click)="confirm()">
+            {{ current.confirmLabel || 'Confirm' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

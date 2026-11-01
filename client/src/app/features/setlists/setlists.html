@@ -1,0 +1,31 @@
+<section class="band-tab">
+  @if (canEdit()) {
+    <a class="button-link" [routerLink]="['/bands', bandId, 'setlists', 'new']"> Add setlist </a>
+  }
+  @if (message()) {
+    <p
+      aria-live="polite"
+      [class.success]="messageType() === 'success'"
+      [class.error]="messageType() === 'error'"
+    >
+      {{ message() }}
+    </p>
+  }
+  @if (!setlists().length) {
+    <p>No setlists found yet.</p>
+  }
+  <section class="setlist-grid">
+    @for (setlist of setlists(); track setlist._id) {
+      <!-- The whole card is the link; the name is a heading, not a link. -->
+      <a class="setlist-card" [routerLink]="['/setlists', setlist._id]">
+        <h3 class="card-title">{{ setlist.name }}</h3>
+        <p>{{ setlist.venue || 'No venue' }} · {{ dateLabel(setlist.date) }}</p>
+        <p>
+          {{ plural(setlist.songs?.length || 0, 'song') }} · Total duration:
+          {{ durationLabel(setlist) }}
+        </p>
+        <p>Performers: {{ memberNames(setlist) || 'None chosen yet' }}</p>
+      </a>
+    }
+  </section>
+</section>

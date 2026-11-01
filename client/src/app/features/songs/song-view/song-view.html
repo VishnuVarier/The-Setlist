@@ -1,0 +1,288 @@
+@if (song(); as currentSong) {
+  <section class="page-card song-page">
+    @if (contextSetlist(); as context) {
+      <a [routerLink]="['/setlists', context._id]">← Back to setlist</a>
+    } @else {
+      <a [routerLink]="['/bands', currentSong.bandId, 'songs']">← Songs</a>
+    }
+
+    <!-- Overview card: title, artist, band and setlists. -->
+    <header class="song-header info-card">
+      <h2>{{ currentSong.title }}</h2>
+      <p>{{ currentSong.artist || 'Unknown artist' }}</p>
+      <p>Band: {{ band()?.name || 'Loading band...' }}</p>
+      @if (contextSetlist(); as context) {
+        <p>
+          On setlist: <a [routerLink]="['/setlists', context._id]">{{ context.name }}</a>
+        </p>
+      }
+      @if (!contextSetlist() && containingSetlists().length) {
+        <p>
+          Setlists containing this song:
+          @for (item of containingSetlists(); track item._id) {
+            <a [routerLink]="['/setlists', item._id]">{{ item.name }}</a>
+            @if (!$last) {
+              <span>, </span>
+            }
+          }
+        </p>
+      }
+    </header>
+
+    <!-- Buttons for editing the song itself (performers, key, duration, delete). -->
+    <ng-template #editButtons>
+      @if (editingSong()) {
+        <div class="edit-actions">
+          <button type="button" [disabled]="saving()" (click)="save()">
+            {{ saving() ? 'Saving...' : 'Save song' }}
+          </button>
+          <button type="button" class="secondary" [disabled]="saving()" (click)="cancelEdit()">
+            Cancel
+          </button>
+          @if (isAdmin()) {
+            <button type="button" class="danger" [disabled]="saving()" (click)="deleteSong()">
+              Delete song
+            </button>
+          }
+        </div>
+      } @else if (!editMode() && canSave()) {
+        <div class="edit-actions">
+          <button type="button" (click)="startEdit('song')">Edit song</button>
+        </div>
+      }
+    </ng-template>
+
+    <!-- Buttons for editing the sections of the instrument views. -->
+    <ng-template #viewButtons>
+      @if (editingView()) {
+        <div class="edit-actions">
+          <button type="button" [disabled]="saving()" (click)="save()">
+            {{ saving() ? 'Saving...' : 'Save view' }}
+          </button>
+          <button type="button" class="secondary" [disabled]="saving()" (click)="cancelEdit()">
+            Cancel
+          </button>
+        </div>
+      } @else if (!editMode() && canEdit()) {
+        <div class="edit-actions">
+          <button type="button" (click)="startEdit('view')">Edit view</button>
+        </div>
+      }
+    </ng-template>
+
+    <ng-container *ngTemplateOutlet="editButtons" />
+    @if (message() && messageArea() === 'page') {
+      <p [class.success]="messageType() === 'success'" [class.error]="messageType() === 'error'">
+        {{ message() }}
+      </p>
+    }
+
+    <section class="info-card">
+      <h3>Performers</h3>
+      @if (editingSong() && isAdmin()) {
+        <ul>
+          @for (performer of draftLineup; track $index) {
+            <li>
+              {{ draftPerformerName(performer.userId) }} ({{
+                instrumentLabel(performer.instrument)
+              }})
+              <button type="button" (click)="removePerformer($index)">Remove</button>
+            </li>
+          }
+        </ul>
+        @if (!draftLineup.length) {
+          <p>No performers yet.</p>
+        }
+        <label>
+          Add performer
+          <select [(ngModel)]="lineupUserId">
+            <option value="">Choose a member</option>
+            @for (member of band()?.members ?? []; track $index) {
+              <option [value]="memberId(member)">{{ memberName(member) }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Instrument
+          <select [(ngModel)]="lineupInstrument">
+            @for (item of lineupInstruments(); track item) {
+              <option [value]="item">{{ item }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" (click)="addPerformer()">Add performer</button>
+      } @else {
+        <ul>
+          @for (performer of currentSong.lineup; track $index) {
+            <li>{{ performerName(performer) }} ({{ instrumentLabel(performer.instrument) }})</li>
+          }
+        </ul>
+        @if (!currentSong.lineup.length) {
+          <p>No performers yet.</p>
+        }
+        @if (notPerforming().length) {
+          <p class="muted">
+            Not performing:
+            @for (member of notPerforming(); track $index) {
+              <span>{{ memberName(member) }}</span>
+            }
+          </p>
+        }
+      }
+    </section>
+
+    <section class="info-card">
+      <h3>Song information</h3>
+      @if (editingSong() && isAdmin()) {
+        <div class="field-row">
+          <label>
+            Original key
+            <select [(ngModel)]="draftKeyRoot">
+              @for (root of keyRoots; track root) {
+                <option [value]="root">{{ root }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Major / minor
+            <select [(ngModel)]="draftKeyMinor">
+              <option [ngValue]="false">Major</option>
+              <option [ngValue]="true">Minor</option>
+            </select>
+          </label>
+        </div>
+      } @else {
+        <p>Original key: {{ currentSong.originalKey }} · Key in setlist: {{ displayKey() }}</p>
+      }
+      @if (editingSong() && isAdmin()) {
+        <app-duration-input [(minutes)]="draftMinutes" [(seconds)]="draftSeconds" />
+      } @else {
+        <p>Duration: {{ durationWords() }}</p>
+      }
+      @if (editingSong()) {
+        <app-transpose-widget
+          [songId]="currentSong._id"
+          [setlistId]="contextSetlist()?._id || ''"
+          [baseKey]="currentSong.originalKey"
+          [transposeSemitones]="transposeValue()"
+          [canSave]="canSave()"
+          (keyPreview)="previewed($event)"
+          (semitonesPreview)="previewedSemitones($event)"
+          (setlistChanged)="setlistTransposeSaved($event)"
+        />
+        @if (message() && messageArea() === 'key') {
+          <p
+            [class.success]="messageType() === 'success'"
+            [class.error]="messageType() === 'error'"
+          >
+            {{ message() }}
+          </p>
+        }
+      }
+      @if (editingSong()) {
+        <ng-container *ngTemplateOutlet="editButtons" />
+      }
+    </section>
+
+    <!-- Views get their own card, separate from the song details. -->
+    <section class="info-card views-card">
+      <h3>Instrument views</h3>
+      @if (!tabViews().length) {
+        <p>No instrument views have been saved yet.</p>
+      }
+      @for (view of tabViews(); track view.instrument) {
+        <button
+          type="button"
+          class="view-tab"
+          [class.active]="isSelected(view)"
+          (click)="selectInstrument(view.instrument)"
+        >
+          {{ instrumentLabel(view.instrument) }}
+        </button>
+      }
+      @if (selectedView(); as view) {
+        <article class="instrument-view" [class.chords]="view.type === 'chords'">
+          <h4>{{ instrumentLabel(view.instrument) }} — {{ cap(view.type) }}</h4>
+          <ng-container *ngTemplateOutlet="viewButtons" />
+          @if (editingView() && canEdit(view)) {
+            @for (section of view.sections; track section.id; let index = $index) {
+              <div class="song-section">
+                <label>
+                  Type
+                  <select [(ngModel)]="section.type">
+                    @for (type of sectionTypes; track type) {
+                      <option [value]="type">{{ cap(type) }}</option>
+                    }
+                  </select>
+                </label>
+                <button type="button" (click)="moveDraftSection(index, -1)">↑</button>
+                <button type="button" (click)="moveDraftSection(index, 1)">↓</button>
+                <button type="button" (click)="removeDraftSection(index)">Delete</button>
+                <label>
+                  Music
+                  <textarea
+                    class="section-content"
+                    [(ngModel)]="section.content"
+                    rows="5"
+                    (blur)="tidyChords(view, section)"
+                  ></textarea>
+                </label>
+                @if (nonChords(view, section).length) {
+                  <p class="chord-warning">
+                    ⚠ Not chord names, so they cannot be transposed:
+                    {{ nonChords(view, section).join(', ') }}
+                  </p>
+                }
+                <label>
+                  Notes (optional)
+                  <textarea
+                    [(ngModel)]="section.notes"
+                    rows="2"
+                    placeholder="e.g. start after the drum fill"
+                  ></textarea>
+                </label>
+              </div>
+            }
+            @if (!view.sections.length) {
+              <p>No sections yet</p>
+            }
+            <button type="button" (click)="addDraftSection()">Add section</button>
+          } @else {
+            @if (!view.sections.length) {
+              <p>No sections yet</p>
+            }
+            @for (section of view.sections; track section.id) {
+              <div class="song-section">
+                <p class="section-heading">{{ sectionHeading(section) }}</p>
+                <div class="section-content">{{ viewText(view, section.id) }}</div>
+                @if (transposeAmount() && nonChords(view, section).length) {
+                  <p class="chord-warning">
+                    ⚠ Not transposed (not chord names): {{ nonChords(view, section).join(', ') }}
+                  </p>
+                }
+                @if (section.notes) {
+                  <p class="section-notes">Notes: {{ section.notes }}</p>
+                }
+              </div>
+            }
+          }
+          @if (editingView()) {
+            <ng-container *ngTemplateOutlet="viewButtons" />
+          }
+        </article>
+      }
+    </section>
+
+    @if (message() && messageArea() === 'page') {
+      <p [class.success]="messageType() === 'success'" [class.error]="messageType() === 'error'">
+        {{ message() }}
+      </p>
+    }
+  </section>
+} @else {
+  @if (message()) {
+    <p [class.error]="messageType() === 'error'">{{ message() }}</p>
+  } @else {
+    <p>Loading song...</p>
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@setlist/shared",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "musicTheory/index.js",
+  "exports": { ".": "./musicTheory/index.js", "./time": "./time/index.js", "./date": "./date/index.js", "./text": "./text/index.js" },
+  "scripts": {
+    "test": "node --test"
+  }
+}

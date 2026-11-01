@@ -1,0 +1,39 @@
+@if (!onAuthPage()) {
+  <header class="site-header">
+    <h1 class="site-title">
+      <a routerLink="/bands">The-Setlist</a>
+    </h1>
+    @if (auth.loggedIn()) {
+      <div class="options-menu" #optionsMenu>
+        <button
+          type="button"
+          class="options-button"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="options-panel"
+          (click)="toggleMenu()"
+        >
+          {{ auth.currentUser()?.name || 'Account' }} ▾
+          @if (invites.mine().length) {
+            <span
+              class="invite-badge"
+              [attr.aria-label]="invites.mine().length + ' pending invitations'"
+            >
+              {{ invites.mine().length }}
+            </span>
+          }
+        </button>
+        @if (menuOpen()) {
+          <div id="options-panel" class="options-panel" role="menu">
+            <a routerLink="/settings" role="menuitem" class="menu-link">Settings</a>
+            <button type="button" role="menuitem" (click)="logout()">Log out</button>
+          </div>
+        }
+      </div>
+    }
+  </header>
+}
+<main>
+  <router-outlet />
+</main>
+<app-confirm-dialog />

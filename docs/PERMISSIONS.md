@@ -1,0 +1,26 @@
+# The-Setlist permissions
+
+The server uses the same role matrix for every protected write. A viewer is always read-only.
+
+| Action                                          | Admin |      Member      | Viewer |
+| ----------------------------------------------- | :---: | :--------------: | :----: |
+| View bands, members, setlists, songs, and views |  Yes  |       Yes        |  Yes   |
+| Invite members / change roles / remove members  |  Yes  |        No        |   No   |
+| Accept/decline invites sent to your own email   |  Yes  |       Yes        |  Yes   |
+| Delete your own account (not while sole admin)  |  Yes  |       Yes        |  Yes   |
+| Edit band name, photo or instruments            |  Yes  |        No        |   No   |
+| Delete band, songs, or setlists                 |  Yes  |        No        |   No   |
+| Create songs                                    |  Yes  |       Yes        |   No   |
+| Create/edit setlists and add/remove songs       |  Yes  |       Yes        |   No   |
+| Save a setlist-specific key                     |  Yes  |       Yes        |   No   |
+| Edit assigned instrument view                   |  Yes  | Yes, if assigned |   No   |
+| Edit any instrument view                        |  Yes  |        No        |   No   |
+| Set duration / lineup / original key            |  Yes  |        No        |   No   |
+
+Section writes (`POST/PATCH/DELETE /api/songs/:id/views/:instrument/sections...`) follow the view rule above. `DELETE /api/songs/:id` and `DELETE /api/setlists/:id` are admin-only (`deleteSong`, `deleteSetlist`); deleting a song also removes it from the band's setlists. `PATCH /api/songs/:id/structure` (lineup, `originalKey` and/or `durationSeconds`, `null` clears it) is admin-only.
+
+The server implementation is centralized in [`server/src/permissions.ts`](../server/src/permissions.ts), with resource membership checks in [`server/src/middleware/rbac.ts`](../server/src/middleware/rbac.ts). The client only hides or disables controls; it is not the security boundary.
+
+People join a band only by accepting an invite (`/api/bands/:bandId/invites`, admin only, 20 per band per hour); there is no direct add-by-email. `DELETE /api/account` re-checks the typed email and the last-admin rule on the server (5 attempts per user per hour); a deleted user's tokens get 401.
+
+A band must always retain at least one admin. Role changes and member removal reject an operation that would remove the last admin.

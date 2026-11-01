@@ -1,0 +1,56 @@
+/* FILE: client/src/app/features/songs/song-list/song-list.css */
+/* PURPOSE: Style the band's song list page. */
+
+/* Each song is one card with its details on a single muted line. */
+.song-list {
+  list-style: none;
+  padding: 0;
+}
+.song-card {
+  margin: 0.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-subtle);
+  border-radius: 8px;
+  /* Break long words/names so text never spills outside the card. */
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.song-meta {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* Cards lift slightly when you point at them. */
+.song-card {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-normal) var(--motion-ease);
+}
+.song-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px var(--shadow-color);
+}
+
+/* The card itself is the link: normal text colour, no underline, pointer cursor. */
+.song-card {
+  display: block;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: normal;
+  text-decoration: none;
+  cursor: pointer;
+}
+.song-card:hover,
+.song-card:focus-visible {
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-accent-soft);
+}
+/* Setlist / song name as a heading inside the card. */
+.card-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  color: var(--color-text);
+}

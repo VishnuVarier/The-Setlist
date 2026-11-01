@@ -1,0 +1,44 @@
+import { Schema, model, type InferSchemaType } from 'mongoose';
+
+const songSchema = new Schema({
+  bandId: { type: Schema.Types.ObjectId, ref: 'Band', required: true },
+  // null once the creator has deleted their account; the song stays with the band.
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: false, default: null },
+  title: { type: String, required: true },
+  artist: String,
+  originalKey: { type: String, required: true },
+  baseScaleSystem: { type: String, enum: ['western', 'carnatic'], required: true },
+  baseRaga: String,
+  tempo: Number,
+  timeSignature: String,
+  durationSeconds: { type: Number, min: 0, required: false },
+  lineup: [
+    {
+      userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+      instrument: { type: String, required: true },
+    },
+  ],
+  views: [
+    {
+      instrument: { type: String, required: true },
+      type: { type: String, enum: ['chords', 'lyrics', 'notation', 'notes'], required: true },
+      sections: [
+        {
+          id: String,
+          type: {
+            type: String,
+            enum: ['verse', 'chorus', 'bridge', 'instrumental', 'intro', 'outro', 'other'],
+          },
+          label: String,
+          order: Number,
+          content: String,
+          // Optional performer notes, e.g. "start after the drum fill".
+          notes: String,
+        },
+      ],
+    },
+  ],
+});
+
+export type SongDocument = InferSchemaType<typeof songSchema>;
+export const Song = model('Song', songSchema);

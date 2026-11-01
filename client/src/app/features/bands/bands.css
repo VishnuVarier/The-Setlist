@@ -1,0 +1,106 @@
+/* FILE: client/src/app/features/bands/bands.css */
+/* PURPOSE: Style the band list page: band cards, invitations box and the new-band card. */
+.band-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.band-card {
+  cursor: pointer;
+  padding: 1rem;
+  border: 1px solid var(--color-accent-border);
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+}
+
+.band-card:hover,
+.band-card:focus-within {
+  background: var(--color-accent-soft-hover);
+}
+
+.band-card img,
+.photo-placeholder {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 7px;
+  background: var(--color-border-strong);
+}
+
+.photo-placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 420px) {
+  .band-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Box at the top listing invitations to join other bands. */
+.invitations {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-warning-border);
+  border-radius: 10px;
+  background: var(--color-warning-bg);
+  overflow-wrap: anywhere;
+}
+
+.invitations li {
+  margin: 0.5rem 0;
+}
+
+/* Admin edit panel inside the band card. */
+.band-edit-panel {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-accent-border);
+  overflow-wrap: anywhere;
+}
+
+/* "Bands" heading centered in the page card. */
+.page-title {
+  text-align: center;
+}
+
+/* The new-band card sits on its own below the band cards. */
+.new-band {
+  grid-column: 1 / -1;
+  cursor: default;
+  margin-bottom: 1rem;
+}
+
+/* Space between the band cards and the "Add band" button. */
+.band-grid {
+  margin-bottom: 1.5rem;
+}
+
+/* Member names as a short bullet list on the band card. */
+.card-members {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+/* Cards lift slightly when you point at them. */
+.band-card:not(.new-band) {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-normal) var(--motion-ease);
+}
+.band-card:not(.new-band):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px var(--shadow-color);
+}
+
+/* The edit panel and new-band card fade in when opened. */
+.band-edit-panel {
+  animation: fade-in var(--motion-normal) var(--motion-ease);
+}

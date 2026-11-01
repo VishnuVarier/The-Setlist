@@ -1,0 +1,22 @@
+<section class="page-card band-page">
+  <a class="back-link" routerLink="/bands">← Back to bands</a>
+  @if (context.band(); as band) {
+    <h2 class="band-title">{{ band.name }}</h2>
+
+    <!-- Tab bar: scrolls sideways on phones instead of wrapping. -->
+    <nav class="band-tabs" aria-label="Band sections">
+      <a routerLink="setlists" routerLinkActive="active">Setlists</a>
+      <a routerLink="songs" routerLinkActive="active">Songs</a>
+      <a routerLink="members" routerLinkActive="active">Members</a>
+      @if (context.isAdmin()) {
+        <a routerLink="settings" routerLinkActive="active">Band settings</a>
+      }
+    </nav>
+
+    <router-outlet />
+  } @else if (context.loadError()) {
+    <p class="error">{{ context.loadError() }}</p>
+  } @else {
+    <p>Loading band...</p>
+  }
+</section>

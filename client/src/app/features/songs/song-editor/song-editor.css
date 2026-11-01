@@ -1,0 +1,10 @@
+/* FILE: client/src/app/features/songs/song-editor/song-editor.css */
+/* PURPOSE: Style the song editor. */
+/* TODO: Add song editor form styles. */
+
+/* One performer row: member, instrument, Remove on one line. */
+.lineup-row {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}

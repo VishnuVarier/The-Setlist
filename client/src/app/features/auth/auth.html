@@ -1,0 +1,45 @@
+<div class="auth-page">
+  <!-- Logo placeholder until a real logo exists. -->
+  <div class="logo-card">The Setlist</div>
+
+  <section class="auth-card">
+    <h2>{{ registering ? 'Create your account' : 'Sign in' }}</h2>
+    <form (ngSubmit)="submit()">
+      @if (registering) {
+        <label>
+          Name
+          <input [(ngModel)]="name" name="name" autocomplete="name" required />
+        </label>
+      }
+      <label>
+        Email
+        <input [(ngModel)]="email" name="email" type="email" autocomplete="email" required />
+      </label>
+      <label>
+        Password
+        <input
+          [(ngModel)]="password"
+          name="password"
+          type="password"
+          minlength="8"
+          [attr.autocomplete]="registering ? 'new-password' : 'current-password'"
+          required
+        />
+      </label>
+      @if (registering) {
+        <small>Use at least 8 characters.</small>
+      }
+      <button type="submit" class="auth-submit">
+        {{ registering ? 'Register' : 'Sign in' }}
+      </button>
+    </form>
+    <button type="button" class="secondary auth-switch" (click)="registering = !registering">
+      {{ registering ? 'I already have an account' : 'Create an account' }}
+    </button>
+    @if (message()) {
+      <p [class.success]="messageType() === 'success'" [class.error]="messageType() === 'error'">
+        {{ message() }}
+      </p>
+    }
+  </section>
+</div>

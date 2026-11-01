@@ -1,0 +1,16 @@
+<fieldset>
+  <legend>Transpose</legend>
+  <label>Semitones <input [(ngModel)]="semitones" type="number" /></label
+  ><button type="button" (click)="preview()">Preview</button>
+  @if (setlistId && canSave) {
+    <button type="button" (click)="transpose()">Save new key</button>
+  } @else {
+    <small>Open this song from a setlist to save a key.</small>
+  }
+  @if (result) {
+    <span> New key: {{ result }}</span>
+  }
+  @if (message()) {
+    <p [class.error]="messageType() === 'error'">{{ message() }}</p>
+  }
+</fieldset>

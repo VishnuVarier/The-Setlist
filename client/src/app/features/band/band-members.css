@@ -1,0 +1,64 @@
+/* FILE: client/src/app/features/band/band-members.css */
+/* PURPOSE: Style the Members tab: member rows, role badges, invite form and pending invitations. */
+
+/* One member per row: name, role badge, then admin controls; wraps on phones. */
+.member-list,
+.invite-list {
+  padding: 0;
+  list-style: none;
+}
+.member-list li,
+.invite-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.member-name {
+  font-weight: bold;
+}
+/* The role dropdown keeps its natural width. */
+.member-list select {
+  width: auto;
+}
+
+/* Small pill showing the member's role. */
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+.role-admin {
+  background: var(--color-badge-admin-bg);
+  color: var(--color-badge-admin-text);
+}
+.role-member {
+  background: var(--color-accent-soft-hover);
+  color: var(--color-badge-member-text);
+}
+.role-viewer {
+  background: var(--color-subtle);
+  color: var(--color-text-muted);
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* Email and role side by side; they stack on narrow screens. */
+.invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+.invite-row label {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.invite-row .invite-email {
+  flex: 3 1 200px;
+}

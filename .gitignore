@@ -1,0 +1,16 @@
+# FILE: .gitignore
+# PURPOSE: Keep generated files, dependencies, secrets, and logs out of version control.
+# TODO:
+#  - Keep the project's generated and local-only files ignored.
+
+node_modules/
+dist/
+.angular/
+coverage/
+.env
+*.log
+.env.*
+!.env.example
+*.zip
+*.tar.gz
+.claude/settings.local.json

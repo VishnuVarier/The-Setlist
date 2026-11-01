@@ -1,0 +1,35 @@
+<section class="page-card">
+  <a [routerLink]="['/bands', bandId, 'setlists']">← Setlists</a>
+  <h2>New setlist</h2>
+  <form (ngSubmit)="createSetlist()">
+    <label>
+      Name
+      <input [(ngModel)]="name" name="name" required />
+    </label>
+    <label>
+      Venue
+      <input [(ngModel)]="venue" name="venue" />
+    </label>
+    <label>
+      Date
+      <input [(ngModel)]="date" name="date" type="date" />
+    </label>
+    <fieldset class="member-choices">
+      <legend>Performers</legend>
+      @for (member of bandMembers(); track memberId(member)) {
+        <label>
+          <input
+            type="checkbox"
+            [checked]="chosenMembers.includes(memberId(member))"
+            (change)="toggleMember(memberId(member))"
+          />
+          {{ memberName(member) }}
+        </label>
+      }
+    </fieldset>
+    <button type="submit" [disabled]="saving()">Create setlist</button>
+  </form>
+  @if (message()) {
+    <p class="error">{{ message() }}</p>
+  }
+</section>

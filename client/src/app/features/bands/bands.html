@@ -1,0 +1,82 @@
+<section class="page-card">
+  @if (invites.mine().length) {
+    <section class="invitations">
+      <h3>Invitations</h3>
+      <ul>
+        @for (invite of invites.mine(); track invite.inviteId) {
+          <li>
+            {{ invite.inviterName }} invited you to <strong>{{ invite.bandName }}</strong> as
+            {{ invite.role }}
+            <button type="button" (click)="acceptInvite(invite)">Accept</button>
+            <button type="button" class="secondary" (click)="declineInvite(invite)">Decline</button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <h2 class="page-title">Bands</h2>
+  @if (message()) {
+    <p
+      aria-live="polite"
+      [class.success]="messageType() === 'success'"
+      [class.error]="messageType() === 'error'"
+    >
+      {{ message() }}
+    </p>
+  }
+  @if (!bands().length) {
+    <p>No bands found yet.</p>
+  }
+  <section class="band-grid">
+    @for (band of bands(); track band._id) {
+      <article
+        class="band-card"
+        role="link"
+        tabindex="0"
+        (click)="openSetlists(band)"
+        (keydown.enter)="openSetlists(band)"
+      >
+        @if (photoUrls()[band._id]) {
+          <img [src]="photoUrls()[band._id]" [alt]="band.name + ' photo'" />
+        } @else {
+          <div class="photo-placeholder">♪</div>
+        }
+        <h3>{{ band.name }}</h3>
+        <ul class="card-members">
+          @for (member of band.members ?? []; track $index) {
+            <li>{{ memberName(member) }}</li>
+          }
+        </ul>
+      </article>
+    }
+  </section>
+  @if (showCreateBand()) {
+    <!-- New band: same layout as the band edit panel. -->
+    <article class="band-card editing new-band">
+      <h3>New band</h3>
+      <div class="band-edit-panel">
+        <h4>Band details</h4>
+        <form (ngSubmit)="createBand()">
+          <label>
+            Band name
+            <input [(ngModel)]="name" name="name" required />
+          </label>
+          <label>
+            Photo
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="choosePhoto($event)"
+            />
+          </label>
+          <div class="form-actions">
+            <button type="submit">Create band</button>
+            <button type="button" class="secondary" (click)="cancelCreateBand()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </article>
+  } @else {
+    <button type="button" (click)="startCreateBand()">Add band</button>
+  }
+</section>

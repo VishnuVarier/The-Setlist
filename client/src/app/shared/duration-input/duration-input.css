@@ -1,0 +1,18 @@
+/* FILE: client/src/app/shared/duration-input/duration-input.css */
+/* PURPOSE: Style the "Duration: [mins] : [secs]" input. */
+
+/* Label, two small boxes and the colon on one line. */
+.duration-input {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.7rem 0;
+}
+.duration-input input {
+  width: 4rem;
+  min-width: 0;
+  text-align: center;
+}
+.duration-colon {
+  font-weight: bold;
+}

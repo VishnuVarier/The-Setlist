@@ -1,0 +1,13 @@
+/* FILE: client/src/app/features/setlists/setlist-create.css */
+/* PURPOSE: Style the new-setlist page. */
+
+/* Box of performer checkboxes, one per line. */
+.member-choices {
+  margin: 1rem 0;
+  border: 1px solid var(--color-subtle);
+  border-radius: 8px;
+}
+.member-choices label {
+  display: block;
+  margin: 0.25rem 0;
+}

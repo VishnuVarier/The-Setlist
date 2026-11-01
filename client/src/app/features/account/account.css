@@ -1,0 +1,12 @@
+/* FILE: client/src/app/features/account/account.css */
+/* PURPOSE: Style the account settings page. */
+
+/* Narrow forms so the boxes are not stretched across the whole card. */
+form {
+  max-width: 420px;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}

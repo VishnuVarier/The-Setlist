@@ -1,0 +1,26 @@
+<div class="duration-input">
+  <span class="duration-label">Duration:</span>
+  <input
+    type="text"
+    inputmode="numeric"
+    maxlength="3"
+    placeholder="0"
+    aria-label="Minutes"
+    [value]="minutes()"
+    (input)="onMinutes($event)"
+  />
+  <span class="duration-colon">:</span>
+  <input
+    type="text"
+    inputmode="numeric"
+    maxlength="2"
+    placeholder="00"
+    aria-label="Seconds"
+    [value]="seconds()"
+    (input)="onSeconds($event)"
+    (blur)="padSeconds()"
+  />
+</div>
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}

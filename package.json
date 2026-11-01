@@ -1,0 +1,17 @@
+{
+  "name": "the-setlist",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "test": "npm test --workspace @setlist/shared",
+    "build": "npm run build --workspace @setlist/server && npm run build --workspace client",
+    "start": "npm start --workspace @setlist/server"
+  }
+}

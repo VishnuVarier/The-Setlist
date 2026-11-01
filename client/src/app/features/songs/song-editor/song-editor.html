@@ -1,0 +1,87 @@
+<section class="page-card">
+  <a [routerLink]="['/bands', bandId, 'songs']">← Songs</a>
+  <h2>New song</h2>
+  <form (ngSubmit)="save()">
+    <label>
+      Title
+      <input [(ngModel)]="title" name="title" required />
+    </label>
+    <label>
+      Artist
+      <input [(ngModel)]="artist" name="artist" />
+    </label>
+    <div class="field-row">
+      <label>
+        Original key
+        <select [(ngModel)]="keyRoot" name="keyRoot">
+          @for (root of keyRoots; track root) {
+            <option [value]="root">{{ root }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Major / minor
+        <select [(ngModel)]="keyMinor" name="keyMinor">
+          <option [ngValue]="false">Major</option>
+          <option [ngValue]="true">Minor</option>
+        </select>
+      </label>
+    </div>
+    <div class="field-row">
+      <label>
+        Tempo
+        <input
+          type="text"
+          inputmode="numeric"
+          maxlength="3"
+          placeholder="20–300"
+          [value]="tempo"
+          (input)="onTempo($event)"
+        />
+      </label>
+      <label>
+        Time signature
+        <select [(ngModel)]="timeSignature" name="timeSignature">
+          <option value="">Choose</option>
+          @for (signature of timeSignatures; track signature) {
+            <option [value]="signature">{{ signature }}</option>
+          }
+        </select>
+      </label>
+      @if (isAdmin()) {
+        <div class="duration-field">
+          <app-duration-input [(minutes)]="durationMinutes" [(seconds)]="durationSecs" />
+        </div>
+      }
+    </div>
+    @if (tempoError()) {
+      <p class="error">{{ tempoError() }}</p>
+    }
+
+    <h3>Performers</h3>
+    @for (row of lineupRows; track $index; let index = $index) {
+      <div class="lineup-row">
+        <select [(ngModel)]="row.userId" [name]="'performer-' + index">
+          <option value="">Choose member</option>
+          @for (member of bandMembers(); track memberId(member)) {
+            <option [value]="memberId(member)">{{ memberName(member) }}</option>
+          }
+        </select>
+        <select [(ngModel)]="row.instrument" [name]="'performerInstrument-' + index">
+          @for (instrument of instruments(); track instrument) {
+            <option [value]="instrument">{{ instrument }}</option>
+          }
+        </select>
+        <button type="button" class="secondary" (click)="removeLineupRow(index)">Remove</button>
+      </div>
+    }
+    <button type="button" class="secondary" (click)="addLineupRow()">Add performer</button>
+
+    <div>
+      <button type="submit" [disabled]="saving()">Save song</button>
+    </div>
+  </form>
+  @if (message()) {
+    <p class="error">{{ message() }}</p>
+  }
+</section>

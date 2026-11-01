@@ -1,0 +1,104 @@
+# The-Setlist project structure
+
+The tree below excludes `node_modules/`, `dist/`, and `.angular/`.
+
+```text
+The-Setlist/
+├── .editorconfig
+├── .gitignore
+├── .prettierrc
+├── README.md
+├── devlog.md
+├── package.json
+├── docs/
+│   ├── COMMANDS.md
+│   ├── ACCOUNT_CREATION.md
+│   ├── FILE_GUIDE.md
+│   ├── PERMISSIONS.md
+│   ├── PROJECT_STRUCTURE.md
+│   └── SERVER_NOTES.md
+├── shared/
+│   ├── package.json
+│   └── musicTheory/
+│       ├── carnaticWestern.js
+│       ├── carnaticWestern.test.js
+│       ├── index.js
+│       ├── scales.js
+│       ├── scales.test.js
+│       ├── transpose.js
+│       └── transpose.test.js
+├── server/
+│   ├── .env
+│   ├── .env.example
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── src/
+│       ├── app.ts
+│       ├── server.ts
+│       ├── config/{db.ts,env.ts}
+│       ├── models/{User.ts,Band.ts,Setlist.ts,Song.ts}
+│       ├── controllers/{auth.controller.ts,band.controller.ts,setlist.controller.ts,song.controller.ts}
+│       ├── routes/{index.ts,auth.routes.ts,band.routes.ts,setlist.routes.ts,song.routes.ts}
+│       ├── middleware/{auth.ts,rbac.ts,errorHandler.ts}
+│       ├── services/{auth.service.ts,band.service.ts,setlist.service.ts,song.service.ts}
+│       └── sockets/index.ts
+└── client/
+    ├── proxy.conf.json
+    ├── angular.json
+    ├── package.json
+    ├── tsconfig*.json
+    └── src/
+        ├── main.ts
+        ├── index.html
+        ├── styles.css
+        └── app/
+            ├── app.{ts,html,css,config.ts,routes.ts,spec.ts}
+            ├── core/{auth.ts,api.ts}
+            ├── shared/{shared.ts,shared.html,shared.css}
+            └── features/{auth,bands,setlists,songs/song-editor,songs/song-list,songs/song-view,songs/transpose-widget}
+```
+
+Angular also creates client support files such as `client/.vscode/`, `client/public/favicon.ico`, `client/README.md`, `client/.editorconfig`, `client/.gitignore`, and `client/.prettierrc`. The client source also contains `client/src/shared-music-theory.d.ts`, which gives TypeScript the public type for the plain-JavaScript shared package. `package-lock.json` records the workspace dependency installation. Generated `node_modules/`, `dist/`, and `.angular/` contents are intentionally excluded.
+
+## File and folder guide
+
+| Path                                          | What it does                                                    | Status      |
+| --------------------------------------------- | --------------------------------------------------------------- | ----------- |
+| `.editorconfig`, `.prettierrc`                | Shared editor and formatting rules.                             | implemented |
+| `.gitignore`                                  | Ignores dependencies, builds, secrets, coverage, and logs.      | implemented |
+| `README.md`, `devlog.md`                      | Project introduction and learning log.                          | implemented |
+| `package.json`                                | Defines the npm workspace packages and root commands.           | implemented |
+| `docs/`                                       | Project commands, server notes, and this structure guide.       | implemented |
+| `shared/package.json`                         | Defines the shared JavaScript package and test command.         | implemented |
+| `shared/text/`                                | Shared `pluralize` helper plus test (`@setlist/shared/text`).   | implemented |
+| `shared/musicTheory/`                         | Shared western, Carnatic, and transposition helpers plus tests. | implemented |
+| `server/package.json`, `server/tsconfig.json` | Define server scripts and strict NodeNext TypeScript settings.  | implemented |
+| `server/.env.example`, `server/.env`          | Document and locally hold development configuration.            | implemented |
+| `server/src/server.ts`, `app.ts`              | Start and configure the Express server.                         | implemented |
+| `server/src/config/`                          | Load environment values and connect to MongoDB.                 | implemented |
+| `server/src/models/`                          | Describe users, bands, setlists, and songs.                     | implemented |
+| `server/src/controllers/`                     | Translate HTTP requests into service calls.                     | implemented |
+| `server/src/routes/`                          | Declare the public API endpoint groups.                         | implemented |
+
+Song section routes: `POST /api/songs/:id/views/:instrument/sections`, `.../sections/reorder`, `PATCH`/`DELETE .../sections/:sectionId`.
+Delete routes (admin only): `DELETE /api/songs/:id`, `DELETE /api/setlists/:id`.
+Invite routes: `POST/GET /api/bands/:bandId/invites`, `DELETE /api/bands/:bandId/invites/:inviteId` (admin); `GET /api/invites`, `POST /api/invites/:id/accept|decline` (own email). `POST /api/bands/:id/members` was removed.
+Account routes: `PATCH /api/account` (name), `POST /api/account/password` (returns fresh tokens, signs out other devices), `GET /api/account/deletion-preview`, `DELETE /api/account` (body `{ email }`). Client page `/settings` (account menu → Settings) with Appearance (text size, theme) and Account sections; `/account` redirects there. Visual design reference: `docs/DESIGN.md`.
+New files: `server/src/models/Invite.ts`, `middleware/rateLimit.ts`, `{services,controllers}/{invite,account}.*`, `routes/{invite,account}.routes.ts`; client `core/invites.ts`.
+Band instrument routes (admin): `POST /api/bands/:id/instruments` (`{ name }`), `DELETE /api/bands/:id/instruments/:name` (400 on the last one, 409 if songs use it). `PATCH /api/bands/:id/instruments/:name` (`{ name }`) renames it in the band and in its songs.
+Band page: `features/band/` holds `BandLayoutComponent` (back link, band name, tabs, `<router-outlet>`) and `BandContext`, which loads the band once per band page and shares it with the tabs. Child routes: `/bands/:bandId/setlists` (SetlistsComponent), `/songs` (SongListComponent), `/members` (BandMembersComponent), `/settings` (BandSettingsComponent, admins). `/bands/:bandId` redirects to `/setlists`.
+Client pages: `/bands/:bandId/songs` (+ `/new`), `/bands/:bandId/setlists` (+ `/new`), `/setlists/:id`, `/songs/:id`. Song sections have an optional `notes` field; `PATCH .../sections/:sectionId` also accepts `type` and `notes`.
+
+| `server/src/middleware/` | Authenticate, authorize, and format errors. | implemented |
+| `server/src/services/` | Hold application business logic. | implemented |
+| `server/src/sockets/` | Reserve optional Socket.io live-update integration. | optional stub |
+| `client/angular.json`, `client/package.json`, `client/tsconfig*.json` | Configure the Angular application and TypeScript compiler. | implemented |
+| `client/src/main.ts`, `index.html`, `styles.css` | Bootstrap the client, provide its HTML shell, and hold global styles. | implemented |
+| `client/src/app/` | Hold the root component and application routing/providers. | implemented |
+| `client/src/app/core/` | Hold authentication and API infrastructure. | implemented |
+| `client/src/app/shared/` | Hold reusable client UI and types. | implemented |
+| `client/src/app/shared/confirm-dialog/` | Shared confirm dialog (service + component) used for every delete/leave confirmation. | implemented |
+| `client/src/app/features/` | Hold the auth, band, setlist, song, and transpose screens. | implemented |
+| `client/src/shared-music-theory.d.ts` | Describes the shared JavaScript transpose function to TypeScript. | implemented |
+| `client/public/`, `client/.vscode/` | Hold the favicon and optional VS Code launch settings generated by Angular CLI. | implemented |
+| `package-lock.json` | Locks the dependency versions for all npm workspaces. | implemented |

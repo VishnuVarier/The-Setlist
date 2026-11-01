@@ -1,0 +1,74 @@
+/* FILE: client/src/app/features/songs/song-view/song-view.css */
+/* PURPOSE: Style the song viewing screen. */
+
+/* One song section; the margin leaves a blank line before the next section. */
+.song-section {
+  margin-bottom: 1.5em;
+}
+
+/* "Verse:" style heading above each section. */
+.section-heading {
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Keep the line breaks exactly as they were typed. */
+.section-content {
+  white-space: pre-wrap;
+}
+
+/* Chord views use a fixed-width font so chords line up above lyrics. */
+.chords .section-content {
+  font-family: monospace;
+}
+
+/* Edit-mode text boxes use the full width of the page. */
+.song-section textarea {
+  width: 100%;
+}
+
+/* Space between the Edit / Save / Cancel buttons and the content around them. */
+.edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1em 0;
+}
+
+/* Optional performer notes under a section, smaller and grey. */
+.section-notes {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin: 0.25rem 0 0;
+}
+
+/* Labels in edit mode sit on their own line above their box. */
+.song-section label {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+/* Instrument tabs are grey; the selected one is blue so you can see which one is open. */
+.view-tab {
+  background: var(--color-border-strong);
+  color: var(--color-text);
+  margin-right: 0.25rem;
+}
+.view-tab.active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  cursor: default;
+}
+
+/* Warning under a chord section when some words cannot be transposed. */
+.chord-warning {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-warning-text);
+}
+
+/* Sections fade in when you switch instrument tabs. */
+.song-section {
+  animation: fade-in var(--motion-normal) var(--motion-ease);
+}

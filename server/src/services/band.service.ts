@@ -1,0 +1,238 @@
+import { Band } from '../models/Band.js';
+import { Invite } from '../models/Invite.js';
+import { AppError } from '../middleware/errorHandler.js';
+import { Setlist } from '../models/Setlist.js';
+import { Song } from '../models/Song.js';
+
+// Tidy an instrument name: trim, single spaces, "Title Case" ("acoustic  guitar" -> "Acoustic Guitar").
+export function formatInstrumentName(name: string) {
+  return name
+    .trim()
+    .replace(/\s+/g, ' ')
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
+// Escape a name for use inside a regular expression.
+function escapeRegex(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Bands created before instruments existed: build the list once from "Vocals" plus every
+// instrument already used in the band's songs, and save it on the band.
+async function ensureInstruments<T extends { _id: unknown; instruments?: string[] | null }>(
+  band: T,
+) {
+  if (band.instruments && band.instruments.length) return band;
+  const songs = (await Song.find({ bandId: String(band._id) })
+    .select('lineup.instrument views.instrument')
+    .lean()) as Array<{
+    lineup?: Array<{ instrument?: string }>;
+    views?: Array<{ instrument?: string }>;
+  }>;
+  const names = ['Vocals'];
+  for (const song of songs) {
+    const used = [
+      ...(song.lineup || []).map((item) => item.instrument),
+      ...(song.views || []).map((view) => view.instrument),
+    ];
+    for (const raw of used) {
+      const name = formatInstrumentName(raw || '');
+      if (name && !names.some((item) => item.toLowerCase() === name.toLowerCase())) {
+        names.push(name);
+      }
+    }
+  }
+  await Band.updateOne({ _id: band._id }, { $set: { instruments: names } });
+  band.instruments = names;
+  return band;
+}
+
+// List all bands where the current user is a member.
+export async function listBands(userId: string) {
+  const bands = await Band.find({ 'members.userId': userId }).populate(
+    'members.userId',
+    'name email',
+  );
+  for (const band of bands) {
+    await ensureInstruments(band);
+  }
+  return bands;
+}
+
+// Return one band for a member and include member names without the private photo bytes.
+export async function getBand(bandId: string, userId: string) {
+  const band = await Band.findOne({ _id: bandId, 'members.userId': userId }).populate(
+    'members.userId',
+    'name email',
+  );
+  if (!band) throw new AppError(403, 'You are not a member of this band');
+  return ensureInstruments(band);
+}
+
+// Create a band and make the creator its administrator; new bands start with "Vocals".
+export function createBand(userId: string, name: string) {
+  return Band.create({ name, members: [{ userId, role: 'admin' }], instruments: ['Vocals'] });
+}
+
+// Tidy a new instrument name and reject empty, too long or oddly spelled names (400).
+function checkInstrumentName(rawName: string) {
+  const name = formatInstrumentName(rawName);
+  if (!name) throw new AppError(400, 'Instrument name is required');
+  if (name.length > 30) throw new AppError(400, 'Instrument names can be at most 30 characters');
+  if (!/^[A-Za-z0-9 -]+$/.test(name)) {
+    throw new AppError(400, 'Use only letters, digits, spaces and hyphens');
+  }
+  return name;
+}
+
+// Rename an instrument in the band's list AND in every song of the band (lineups and views).
+export async function renameBandInstrument(bandId: string, oldRawName: string, newRawName: string) {
+  const newName = checkInstrumentName(newRawName);
+  const found = await Band.findById(bandId);
+  if (!found) throw new AppError(404, 'Band not found');
+  const band = await ensureInstruments(found);
+  const list = band.instruments || [];
+  const oldName = list.find((item) => item.toLowerCase() === oldRawName.trim().toLowerCase());
+  if (!oldName) throw new AppError(404, 'Instrument not found');
+  // Another instrument already has this name (changing only the letter case is fine).
+  const clash = list.some(
+    (item) => item !== oldName && item.toLowerCase() === newName.toLowerCase(),
+  );
+  if (clash) throw new AppError(409, `${newName} is already in the list`);
+  // Update songs first, so a failure never leaves songs using a name the band no longer has.
+  const sameName = new RegExp(`^${escapeRegex(oldName)}$`, 'i');
+  await Song.updateMany(
+    { bandId, 'lineup.instrument': sameName },
+    { $set: { 'lineup.$[entry].instrument': newName } },
+    { arrayFilters: [{ 'entry.instrument': sameName }] },
+  );
+  await Song.updateMany(
+    { bandId, 'views.instrument': sameName },
+    { $set: { 'views.$[view].instrument': newName } },
+    { arrayFilters: [{ 'view.instrument': sameName }] },
+  );
+  return Band.findByIdAndUpdate(
+    bandId,
+    { $set: { instruments: list.map((item) => (item === oldName ? newName : item)) } },
+    { returnDocument: 'after' },
+  ).populate('members.userId', 'name email');
+}
+
+// Add an instrument to the band (admins only, checked by the route).
+export async function addBandInstrument(bandId: string, rawName: string) {
+  const name = checkInstrumentName(rawName);
+  const found = await Band.findById(bandId);
+  if (!found) throw new AppError(404, 'Band not found');
+  const band = await ensureInstruments(found);
+  const list = band.instruments || [];
+  if (list.some((item) => item.toLowerCase() === name.toLowerCase())) {
+    throw new AppError(409, `${name} is already in the list`);
+  }
+  return Band.findByIdAndUpdate(
+    bandId,
+    { $set: { instruments: [...list, name] } },
+    { returnDocument: 'after' },
+  ).populate('members.userId', 'name email');
+}
+
+// Remove an instrument unless it is the last one or a song in the band still uses it.
+export async function removeBandInstrument(bandId: string, rawName: string) {
+  const found = await Band.findById(bandId);
+  if (!found) throw new AppError(404, 'Band not found');
+  const band = await ensureInstruments(found);
+  const list = band.instruments || [];
+  const target = list.find((item) => item.toLowerCase() === rawName.trim().toLowerCase());
+  if (!target) throw new AppError(404, 'Instrument not found');
+  if (list.length <= 1) throw new AppError(400, 'A band needs at least one instrument');
+  // Count songs using it in a lineup entry or a saved view, ignoring upper/lower case.
+  const sameName = new RegExp(`^${escapeRegex(target)}$`, 'i');
+  const usedBy = await Song.countDocuments({
+    bandId,
+    $or: [{ 'lineup.instrument': sameName }, { 'views.instrument': sameName }],
+  });
+  if (usedBy > 0) {
+    throw new AppError(
+      409,
+      `${target} is used by ${usedBy} song${usedBy === 1 ? '' : 's'}. Remove it from those songs first.`,
+    );
+  }
+  return Band.findByIdAndUpdate(
+    bandId,
+    { $set: { instruments: list.filter((item) => item !== target) } },
+    { returnDocument: 'after' },
+  ).populate('members.userId', 'name email');
+}
+
+// Change the band's editable details.
+export function updateBand(bandId: string, name: string) {
+  return Band.findByIdAndUpdate(
+    bandId,
+    { name },
+    { returnDocument: 'after', runValidators: true },
+  ).populate('members.userId', 'name email');
+}
+
+// Store an approved image in MongoDB memory-backed data.
+export function updateBandPhoto(bandId: string, data: Buffer, contentType: string) {
+  return Band.findByIdAndUpdate(
+    bandId,
+    { photo: { data, contentType } },
+    { returnDocument: 'after' },
+  ).populate('members.userId', 'name email');
+}
+
+// Delete the band and all setlists, songs and invitations that belong to it.
+export async function deleteBand(bandId: string) {
+  await Promise.all([
+    Setlist.deleteMany({ bandId }),
+    Song.deleteMany({ bandId }),
+    Invite.deleteMany({ bandId }),
+  ]);
+  const band = await Band.findByIdAndDelete(bandId);
+  if (!band) throw new AppError(404, 'Band not found');
+  return band;
+}
+
+// Load a band's photo without including it in ordinary band responses.
+export async function getBandPhoto(bandId: string) {
+  return Band.findById(bandId).select('+photo.data +photo.contentType');
+}
+
+// Change a member's role without ever removing the last administrator.
+export async function changeMemberRole(
+  bandId: string,
+  userId: string,
+  role: 'admin' | 'member' | 'viewer',
+) {
+  const band = await Band.findById(bandId);
+  if (!band) throw new AppError(404, 'Band not found');
+  const member = band.members.find((item) => item.userId.toString() === userId);
+  if (!member) throw new AppError(404, 'Band member not found');
+  if (
+    member.role === 'admin' &&
+    role !== 'admin' &&
+    band.members.filter((item) => item.role === 'admin').length === 1
+  )
+    throw new AppError(409, 'A band must always have at least one admin');
+  member.role = role;
+  await band.save();
+  return band;
+}
+
+// Remove a member unless that member is the last administrator.
+export async function removeBandMember(bandId: string, userId: string) {
+  const band = await Band.findById(bandId);
+  if (!band) throw new AppError(404, 'Band not found');
+  const member = band.members.find((item) => item.userId.toString() === userId);
+  if (!member) throw new AppError(404, 'Band member not found');
+  if (member.role === 'admin' && band.members.filter((item) => item.role === 'admin').length === 1)
+    throw new AppError(409, 'A band must always have at least one admin');
+  const remaining = band.members.filter((item) => item.userId.toString() !== userId);
+  band.members.splice(0, band.members.length, ...remaining);
+  await band.save();
+  // They no longer play in this band's setlists either.
+  await Setlist.updateMany({ bandId, members: userId }, { $pull: { members: userId } });
+  return band;
+}

@@ -1,0 +1,84 @@
+/* FILE: client/src/app/features/settings/settings.css */
+/* PURPOSE: Style the settings page: side panel on the left, chosen section on the right. */
+
+.settings-page {
+  max-width: 900px;
+}
+
+/* Side panel and content next to each other. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 1.5rem;
+}
+
+/* Side panel buttons, one per section. */
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-right: 1rem;
+  border-right: 1px solid var(--color-subtle);
+}
+.settings-nav button {
+  text-align: left;
+  background: transparent;
+  color: var(--color-text);
+}
+.settings-nav button:hover:not(:disabled) {
+  background: var(--color-subtle);
+  box-shadow: none;
+}
+.settings-nav button.active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.settings-content {
+  min-width: 0;
+}
+.settings-content h3 {
+  margin-top: 0;
+}
+
+/* A box of radio buttons (text size, theme). */
+.choice-group {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-subtle);
+  border-radius: 8px;
+}
+.choice-group legend {
+  padding: 0 0.25rem;
+  font-weight: bold;
+}
+/* Radio and its text on one line. */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+.choice input {
+  width: auto;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Phones: the side panel becomes a row of tabs above the content. */
+@media (max-width: 600px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .settings-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-right: 0;
+    padding-bottom: 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-subtle);
+  }
+}

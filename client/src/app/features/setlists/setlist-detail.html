@@ -1,0 +1,149 @@
+@if (setlist(); as current) {
+  <section class="page-card">
+    <!-- One back link, on its own line above the setlist. -->
+    <a class="back-link detail-back" [routerLink]="['/bands', current.bandId, 'setlists']">
+      ← {{ bandName() || 'Band' }} setlists
+    </a>
+    <!-- Overview card: name, venue, date, song count and total time. -->
+    <header class="info-card">
+      <h2>{{ current.name }}</h2>
+      <p>
+        {{ current.venue || 'No venue' }} · {{ dateLabel(current.date) }} ·
+        {{ plural(editingDetails() ? draftSongs.length : current.songs?.length || 0, 'song') }} ·
+        Total duration: {{ durationLabel() }}
+      </p>
+    </header>
+
+    @if (editingDetails()) {
+      <form (ngSubmit)="saveDetails()">
+        <section class="info-card">
+          <h3>Details</h3>
+          <!-- Name and date share a line; venue goes underneath. -->
+          <div class="field-row">
+            <label class="name-field">
+              Name
+              <input [(ngModel)]="editName" name="editName" required />
+            </label>
+            <label>
+              Date
+              <input [(ngModel)]="editDate" name="editDate" type="date" />
+            </label>
+          </div>
+          <label>
+            Venue
+            <input [(ngModel)]="editVenue" name="editVenue" />
+          </label>
+        </section>
+
+        <section class="info-card">
+          <h3>Performers</h3>
+          <p class="hint">Who is playing this setlist?</p>
+          @for (member of bandMembers(); track memberId(member)) {
+            <label class="member-choice">
+              <input
+                type="checkbox"
+                [checked]="draftMembers.includes(memberId(member))"
+                (change)="toggleMember(memberId(member))"
+              />
+              {{ memberName(member) }}
+            </label>
+          }
+        </section>
+
+        <section class="info-card">
+          <h3>Songs</h3>
+          @if (!draftSongs.length) {
+            <p>No songs in this setlist yet.</p>
+          }
+          <ol>
+            @for (song of draftSongs; track $index; let index = $index) {
+              <li class="song-card">
+                <strong>{{ songTitle(song.songId) }}</strong>
+                <span class="song-meta">
+                  {{ songArtist(song.songId) || 'Unknown artist' }} · Key:
+                  {{ currentKey(song.songId, song.transposeSemitones) }} ·
+                  {{ songDuration(song.songId) }}
+                </span>
+                <div class="song-buttons">
+                  <button type="button" (click)="changeKey(index, -1)">−</button>
+                  <button type="button" (click)="changeKey(index, 1)">+</button>
+                  <button type="button" class="danger" (click)="removeSong(index)">Remove</button>
+                </div>
+              </li>
+            }
+          </ol>
+          <div class="add-song-row">
+            <label>
+              Add existing song
+              <select [(ngModel)]="selectedSongId" name="selectedSongId">
+                <option value="">Choose a song</option>
+                @for (song of songs(); track song._id) {
+                  <option [value]="song._id">
+                    {{ song.title }}{{ song.artist ? ' — ' + song.artist : '' }}
+                  </option>
+                }
+              </select>
+            </label>
+            <button type="button" class="secondary" (click)="addSong()">Add song</button>
+          </div>
+        </section>
+
+        <div class="detail-actions">
+          <button type="submit">Save</button>
+          <button type="button" class="secondary" (click)="cancelEditDetails()">Cancel</button>
+        </div>
+      </form>
+    } @else {
+      <div class="detail-actions">
+        @if (canEdit()) {
+          <button type="button" (click)="startEditDetails()">Edit setlist</button>
+        }
+        @if (isAdmin()) {
+          <button type="button" class="danger" (click)="deleteSetlist()">Delete setlist</button>
+        }
+      </div>
+
+      <section class="info-card">
+        <h3>Performers</h3>
+        <p>{{ setlistMemberNames() || 'None chosen yet' }}</p>
+      </section>
+
+      <section class="info-card">
+        <h3>Songs</h3>
+        @if (!current.songs?.length) {
+          <p>No songs in this setlist yet.</p>
+        }
+        <ol>
+          @for (song of current.songs ?? []; track $index) {
+            <li>
+              <!-- The whole card is the link; the title is a heading, not a link. -->
+              <a
+                class="song-card song-card-link"
+                [routerLink]="['/songs', songId(song.songId)]"
+                [queryParams]="{ setlist: current._id }"
+              >
+                <span class="card-title">{{ songTitle(song.songId) }}</span>
+                <span class="song-meta">
+                  {{ songArtist(song.songId) || 'Unknown artist' }} · Key:
+                  {{ currentKey(song.songId, song.transposeSemitones || 0) }} ·
+                  {{ songDuration(song.songId) }} · {{ songPerformers(song.songId) }}
+                </span>
+              </a>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+    @if (message()) {
+      <p
+        aria-live="polite"
+        [class.success]="messageType() === 'success'"
+        [class.error]="messageType() === 'error'"
+      >
+        {{ message() }}
+      </p>
+    }
+  </section>
+} @else {
+  <p>{{ message() || 'Loading setlist...' }}</p>
+}

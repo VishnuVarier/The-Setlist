@@ -1,0 +1,388 @@
+/* FILE: client/src/styles.css */
+/* PURPOSE: Global design tokens (colours, shadows, motion), base element styles and shared
+   helper classes. Every colour in the app comes from a token below; see docs/DESIGN.md. */
+
+/* ---------- Design tokens: light theme (default) ---------- */
+:root {
+  /* Page and surfaces */
+  --color-bg: #f4f7fb;
+  --color-surface: #ffffff;
+  --color-text: #1f2937;
+  --color-text-muted: #64748b;
+  --color-subtle: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* Brand / actions */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-on-primary: #ffffff;
+  --color-link: #1d4ed8;
+  --color-link-hover: #1e3a8a;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  /* Soft blue used for cards and list items */
+  --color-accent-soft: #eff6ff;
+  --color-accent-soft-hover: #dbeafe;
+  --color-accent-border: #bfdbfe;
+
+  /* Header */
+  --color-header: #172554;
+  --color-on-header: #ffffff;
+  --color-on-header-soft: #ffffff22;
+
+  /* Messages and badges */
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-warning-text: #b45309;
+  --color-success-bg: #dcfce7;
+  --color-success-text: #166534;
+  --color-error-bg: #fee2e2;
+  --color-error-text: #991b1b;
+  --color-badge-admin-bg: #fef3c7;
+  --color-badge-admin-text: #92400e;
+  --color-badge-member-text: #1e40af;
+
+  /* Shadows and overlays */
+  --shadow-color: #0f172a14;
+  --shadow-color-strong: #0f172a33;
+  --color-backdrop: #0f172a80;
+  --logo-shadow-color: #17255440;
+  /* Sign-in logo text: the header's blue in light mode, a light blue in dark mode */
+  --color-logo: #172554;
+
+  /* Motion: change these to speed up or slow down every animation */
+  --motion-fast: 120ms;
+  --motion-normal: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Design tokens: dark theme ---------- */
+/* Used when the user picks "Dark", or picks "Match system" on a device set to dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #0f172a;
+    --color-surface: #1e293b;
+    --color-text: #e2e8f0;
+    --color-text-muted: #94a3b8;
+    --color-subtle: #334155;
+    --color-border-strong: #475569;
+    --color-primary: #3b82f6;
+    --color-primary-hover: #2563eb;
+    --color-on-primary: #ffffff;
+    --color-link: #93c5fd;
+    --color-link-hover: #bfdbfe;
+    --color-danger: #ef4444;
+    --color-danger-hover: #dc2626;
+    --color-accent-soft: #172a46;
+    --color-accent-soft-hover: #1e3a5f;
+    --color-accent-border: #1e40af;
+    --color-header: #020617;
+    --color-on-header: #f8fafc;
+    --color-on-header-soft: #ffffff1f;
+    --color-warning-bg: #2a1d05;
+    --color-warning-border: #a16207;
+    --color-warning-text: #fbbf24;
+    --color-success-bg: #052e16;
+    --color-success-text: #86efac;
+    --color-error-bg: #450a0a;
+    --color-error-text: #fca5a5;
+    --color-badge-admin-bg: #422006;
+    --color-badge-admin-text: #fcd34d;
+    --color-badge-member-text: #93c5fd;
+    --shadow-color: #00000066;
+    --shadow-color-strong: #00000099;
+    --color-backdrop: #000000b3;
+    --logo-shadow-color: #00000080;
+    --color-logo: #bfdbfe;
+  }
+}
+:root[data-theme='dark'] {
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-subtle: #334155;
+  --color-border-strong: #475569;
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-on-primary: #ffffff;
+  --color-link: #93c5fd;
+  --color-link-hover: #bfdbfe;
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-accent-soft: #172a46;
+  --color-accent-soft-hover: #1e3a5f;
+  --color-accent-border: #1e40af;
+  --color-header: #020617;
+  --color-on-header: #f8fafc;
+  --color-on-header-soft: #ffffff1f;
+  --color-warning-bg: #2a1d05;
+  --color-warning-border: #a16207;
+  --color-warning-text: #fbbf24;
+  --color-success-bg: #052e16;
+  --color-success-text: #86efac;
+  --color-error-bg: #450a0a;
+  --color-error-text: #fca5a5;
+  --color-badge-admin-bg: #422006;
+  --color-badge-admin-text: #fcd34d;
+  --color-badge-member-text: #93c5fd;
+  --shadow-color: #00000066;
+  --shadow-color-strong: #00000099;
+  --color-backdrop: #000000b3;
+  --logo-shadow-color: #00000080;
+  --color-logo: #bfdbfe;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.7rem 0;
+}
+input,
+select,
+textarea {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 5px;
+  padding: 0.55rem;
+}
+.page-card {
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px var(--shadow-color);
+}
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+a {
+  color: var(--color-link);
+  text-decoration: none;
+  font-weight: 600;
+}
+a:hover,
+a:focus-visible {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+.page-card ul {
+  list-style: none;
+  padding: 0;
+}
+.page-card li {
+  margin: 0.55rem 0;
+}
+.page-card li > a,
+.page-card li > .setlist-choice {
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--color-accent-border);
+  border-radius: 8px;
+  background: var(--color-accent-soft);
+}
+.page-card li > a:hover,
+.page-card li > a:focus-visible {
+  background: var(--color-accent-soft-hover);
+  text-decoration: none;
+}
+.success {
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
+  padding: 0.6rem;
+  border-radius: 5px;
+}
+.error {
+  color: var(--color-error-text);
+  background: var(--color-error-bg);
+  padding: 0.6rem;
+  border-radius: 5px;
+}
+
+/* A link that looks like the blue button (e.g. "Add song", "Add setlist"). */
+.button-link {
+  display: inline-block;
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
+  margin: 0.5rem 0;
+}
+
+/* Several form fields side by side; they wrap onto new lines on small screens. */
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.field-row > label,
+.field-row > .duration-field {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+/* No up/down spinner arrows on number inputs anywhere. */
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Buttons keep their natural width instead of stretching across a form. */
+form > button {
+  justify-self: start;
+}
+
+/* A row of buttons (e.g. Save / Cancel / Delete) that wraps on small screens. */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+/* ---------- Shared button variants ---------- */
+/* Grey "secondary" button (Cancel, Decline, ...). */
+button.secondary {
+  background: var(--color-subtle);
+  color: var(--color-text);
+}
+/* Red "danger" button (Delete, Remove, ...). */
+button.danger {
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+}
+
+/* ---------- Animations for everything you can click or type in ---------- */
+button,
+.button-link,
+a,
+input,
+select,
+textarea {
+  transition:
+    background-color var(--motion-normal) var(--motion-ease),
+    color var(--motion-normal) var(--motion-ease),
+    border-color var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease),
+    opacity var(--motion-normal) var(--motion-ease);
+}
+/* Buttons lift slightly on hover and press down when clicked. */
+button:hover:not(:disabled),
+.button-link:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px var(--shadow-color-strong);
+  text-decoration: none;
+}
+button.secondary:hover:not(:disabled) {
+  background-color: var(--color-border-strong);
+}
+button.danger:hover:not(:disabled) {
+  background-color: var(--color-danger-hover);
+}
+button:active:not(:disabled),
+.button-link:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* A clear ring on the focused field or button (keyboard users). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-accent-border);
+}
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+/* Success / error messages fade in. */
+.success,
+.error {
+  animation: fade-in var(--motion-normal) var(--motion-ease);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* People who ask their device for less motion get no movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* "← Back to bands" / "← Back" link above a page heading. */
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+}
+
+/* A bordered box inside a page card that groups related content
+   (song overview / performers / song information / views, setlist details / performers / songs). */
+.info-card {
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-subtle);
+  border-radius: 10px;
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+.info-card > h2,
+.info-card > h3 {
+  margin-top: 0;
+}
+.info-card > :last-child {
+  margin-bottom: 0;
+}

@@ -1,0 +1,31 @@
+<section class="band-tab">
+  @if (canEdit()) {
+    <a class="button-link" [routerLink]="['/bands', bandId, 'songs', 'new']"> Add song </a>
+  }
+  @if (message()) {
+    <p
+      aria-live="polite"
+      [class.success]="messageType() === 'success'"
+      [class.error]="messageType() === 'error'"
+    >
+      {{ message() }}
+    </p>
+  }
+  @if (!songs().length) {
+    <p>No songs found yet.</p>
+  }
+  <ul class="song-list">
+    @for (song of songs(); track song._id) {
+      <li>
+        <!-- The whole card is the link; the title is a heading, not a link. -->
+        <a class="song-card" [routerLink]="['/songs', song._id]">
+          <h3 class="card-title">{{ song.title }}</h3>
+          <span class="song-meta">
+            {{ song.artist || 'Unknown artist' }} · Key: {{ song.originalKey }} ·
+            {{ songDuration(song) }} · {{ songPerformers(song) }}
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
