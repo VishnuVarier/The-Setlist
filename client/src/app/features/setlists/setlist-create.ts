@@ -4,10 +4,11 @@ import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, Band } from '../../core/api';
+import { DateInputComponent } from '../../shared/date-input/date-input';
 
 @Component({
   selector: 'app-setlist-create',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, DateInputComponent],
   templateUrl: './setlist-create.html',
   styleUrl: './setlist-create.css',
 })
@@ -16,6 +17,7 @@ export class SetlistCreateComponent implements OnInit {
   name = '';
   venue = '';
   date = '';
+  dateValid = true;
   bandMembers = signal<NonNullable<Band['members']>>([]);
   // Ids of the members playing this setlist; everyone is ticked to start with.
   chosenMembers: string[] = [];
@@ -63,6 +65,10 @@ export class SetlistCreateComponent implements OnInit {
   createSetlist() {
     if (!this.name.trim()) {
       this.message.set('Setlist name is required.');
+      return;
+    }
+    if (!this.dateValid) {
+      this.message.set('Enter a real date as dd-mm-yyyy.');
       return;
     }
     this.saving.set(true);

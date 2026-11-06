@@ -114,10 +114,16 @@ export async function renameBandInstrument(bandId: string, oldRawName: string, n
     { $set: { 'views.$[view].instrument': newName } },
     { arrayFilters: [{ 'view.instrument': sameName }] },
   );
+  // Members whose default instrument was the old name follow the rename.
   return Band.findByIdAndUpdate(
     bandId,
-    { $set: { instruments: list.map((item) => (item === oldName ? newName : item)) } },
-    { returnDocument: 'after' },
+    {
+      $set: {
+        instruments: list.map((item) => (item === oldName ? newName : item)),
+        'members.$[member].instrument': newName,
+      },
+    },
+    { returnDocument: 'after', arrayFilters: [{ 'member.instrument': sameName }] },
   ).populate('members.userId', 'name email');
 }
 
@@ -159,11 +165,35 @@ export async function removeBandInstrument(bandId: string, rawName: string) {
       `${target} is used by ${usedBy} song${usedBy === 1 ? '' : 's'}. Remove it from those songs first.`,
     );
   }
+  // Members whose default instrument was this one go back to having no default.
   return Band.findByIdAndUpdate(
     bandId,
-    { $set: { instruments: list.filter((item) => item !== target) } },
-    { returnDocument: 'after' },
+    {
+      $set: { instruments: list.filter((item) => item !== target) },
+      $unset: { 'members.$[member].instrument': '' },
+    },
+    { returnDocument: 'after', arrayFilters: [{ 'member.instrument': sameName }] },
   ).populate('members.userId', 'name email');
+}
+
+// Set a member's default instrument for new songs (null clears it); it must be on the band's list.
+export async function setMemberInstrument(bandId: string, userId: string, rawName: string | null) {
+  const found = await Band.findById(bandId);
+  if (!found) throw new AppError(404, 'Band not found');
+  const band = await ensureInstruments(found);
+  const member = band.members.find((item) => item.userId.toString() === userId);
+  if (!member) throw new AppError(404, 'Band member not found');
+  if (rawName === null) {
+    member.instrument = undefined;
+  } else {
+    const name = (band.instruments || []).find(
+      (item) => item.toLowerCase() === rawName.toLowerCase(),
+    );
+    if (!name) throw new AppError(400, 'Choose an instrument from the band list');
+    member.instrument = name;
+  }
+  await band.save();
+  return band.populate('members.userId', 'name email');
 }
 
 // Change the band's editable details.

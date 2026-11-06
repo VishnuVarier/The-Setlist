@@ -106,6 +106,41 @@
       }
     </section>
 
+    <!-- Default instruments: every change saves immediately. -->
+    <section class="info-card">
+      <h3>Default instruments</h3>
+      <p class="hint">
+        New songs start with every member on their default instrument. Members with no default start
+        on the first instrument in the list above.
+      </p>
+      <ul class="default-instruments">
+        @for (member of context.band()?.members ?? []; track context.memberId(member)) {
+          <li>
+            <span class="member-name">{{ context.memberName(member) }}</span>
+            <select
+              [attr.aria-label]="'Default instrument for ' + context.memberName(member)"
+              (change)="saveDefaultInstrument(member, $event)"
+            >
+              <option value="" [selected]="!defaultInstrument(member)">No default</option>
+              @for (instrument of context.band()?.instruments ?? []; track instrument) {
+                <option [value]="instrument" [selected]="defaultInstrument(member) === instrument">
+                  {{ instrument }}
+                </option>
+              }
+            </select>
+          </li>
+        }
+      </ul>
+      @if (defaultsMessage()) {
+        <p
+          [class.success]="defaultsMessageType() === 'success'"
+          [class.error]="defaultsMessageType() === 'error'"
+        >
+          {{ defaultsMessage() }}
+        </p>
+      }
+    </section>
+
     <!-- Danger zone: red outline, at the bottom. -->
     <section class="info-card danger-zone">
       <h3>Danger zone</h3>

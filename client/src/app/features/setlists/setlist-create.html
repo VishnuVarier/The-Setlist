@@ -10,10 +10,7 @@
       Venue
       <input [(ngModel)]="venue" name="venue" />
     </label>
-    <label>
-      Date
-      <input [(ngModel)]="date" name="date" type="date" />
-    </label>
+    <app-date-input [(value)]="date" [(valid)]="dateValid" />
     <fieldset class="member-choices">
       <legend>Performers</legend>
       @for (member of bandMembers(); track memberId(member)) {

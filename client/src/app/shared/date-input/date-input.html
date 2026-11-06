@@ -1,0 +1,41 @@
+<label>
+  {{ label() }}
+  <span class="date-input">
+    <input
+      type="text"
+      inputmode="numeric"
+      maxlength="10"
+      placeholder="dd-mm-yyyy"
+      [value]="text()"
+      (input)="onType($event)"
+      (blur)="onLeave()"
+    />
+    <button
+      type="button"
+      class="secondary calendar-button"
+      aria-label="Open calendar"
+      title="Open calendar"
+      (click)="openCalendar()"
+    >
+      <!-- Simple calendar icon. -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 8H5v9h14z"
+        />
+      </svg>
+    </button>
+    <!-- Hidden browser date box: only used to show the calendar. -->
+    <input
+      #picker
+      class="calendar-picker"
+      type="date"
+      tabindex="-1"
+      aria-hidden="true"
+      [value]="value()"
+      (change)="onPicked($event)"
+    />
+  </span>
+</label>
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}

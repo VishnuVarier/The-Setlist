@@ -249,6 +249,30 @@ a:focus-visible {
   min-width: 0;
 }
 
+/* Search box with a small × clear button inside its right edge. */
+.search-box {
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding-right: 2.5rem;
+}
+.search-clear {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  padding: 0 0.6rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.search-clear:hover:not(:disabled) {
+  background: var(--color-subtle);
+  color: var(--color-text);
+}
+
 /* No up/down spinner arrows on number inputs anywhere. */
 input[type='number'] {
   -moz-appearance: textfield;

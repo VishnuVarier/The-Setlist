@@ -8,7 +8,7 @@ The server uses the same role matrix for every protected write. A viewer is alwa
 | Invite members / change roles / remove members  |  Yes  |        No        |   No   |
 | Accept/decline invites sent to your own email   |  Yes  |       Yes        |  Yes   |
 | Delete your own account (not while sole admin)  |  Yes  |       Yes        |  Yes   |
-| Edit band name, photo or instruments            |  Yes  |        No        |   No   |
+| Edit band name, photo, instruments or defaults  |  Yes  |        No        |   No   |
 | Delete band, songs, or setlists                 |  Yes  |        No        |   No   |
 | Create songs                                    |  Yes  |       Yes        |   No   |
 | Create/edit setlists and add/remove songs       |  Yes  |       Yes        |   No   |
@@ -17,7 +17,10 @@ The server uses the same role matrix for every protected write. A viewer is alwa
 | Edit any instrument view                        |  Yes  |        No        |   No   |
 | Set duration / lineup / original key            |  Yes  |        No        |   No   |
 
-Section writes (`POST/PATCH/DELETE /api/songs/:id/views/:instrument/sections...`) and `PATCH /api/songs/:id/views/:instrument/capo` (guitar views only, `capo` 0–11) follow the view rule above. `DELETE /api/songs/:id` and `DELETE /api/setlists/:id` are admin-only (`deleteSong`, `deleteSetlist`); deleting a song also removes it from the band's setlists. `PATCH /api/songs/:id/structure` (`title`, `artist`, `tempo`, lineup, `originalKey` and/or `durationSeconds`; `null` clears tempo or duration) is admin-only.
+Section writes (`POST/PATCH/DELETE /api/songs/:id/views/:instrument/sections...`) and `PATCH /api/songs/:id/views/:instrument/capo` (guitar views only, `capo` 0–11) follow the view rule above. `DELETE /api/songs/:id` and `DELETE /api/setlists/:id` are admin-only (`deleteSong`, `deleteSetlist`); deleting a song also removes it from the band's setlists. `PATCH /api/bands/:id/members/:userId/instrument` sets or clears (`null`) a member's default instrument and uses the `editBand` permission. `PATCH /api/songs/:id/structure` (`title`, `artist`, `tempo`, lineup, `originalKey` and/or `durationSeconds`; `null` clears tempo or duration) is admin-only.
+
+`POST /api/setlists/:id/songs` (`{ songIds }`, 1 to 100, no repeats) adds several songs at once using the `editSetlist` permission, so admins and members can use it and viewers get 403.
+Every song must belong to the setlist's band (400 otherwise); songs already in the setlist are skipped and reported.
 
 The server implementation is centralized in [`server/src/permissions.ts`](../server/src/permissions.ts), with resource membership checks in [`server/src/middleware/rbac.ts`](../server/src/middleware/rbac.ts). The client only hides or disables controls; it is not the security boundary.
 

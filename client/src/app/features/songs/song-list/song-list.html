@@ -13,9 +13,38 @@
   }
   @if (!songs().length) {
     <p>No songs found yet.</p>
+  } @else {
+    <div class="song-search">
+      <label for="song-search-box">Search songs</label>
+      <div class="search-box">
+        <input
+          id="song-search-box"
+          type="text"
+          autocomplete="off"
+          placeholder="Search by title, artist, key or performer"
+          [value]="query()"
+          (input)="onSearch($event)"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="search-clear"
+            aria-label="Clear search"
+            (click)="clearSearch()"
+          >
+            ×
+          </button>
+        }
+      </div>
+      <p class="song-count" role="status" aria-live="polite">{{ countLabel() }}</p>
+    </div>
+    @if (!shownSongs().length) {
+      <p>No songs match</p>
+      <button type="button" class="secondary" (click)="clearSearch()">Clear search</button>
+    }
   }
   <ul class="song-list">
-    @for (song of songs(); track song._id) {
+    @for (song of shownSongs(); track song._id) {
       <li>
         <!-- The whole card is the link; the title is a heading, not a link. -->
         <a class="song-card" [routerLink]="['/songs', song._id]">

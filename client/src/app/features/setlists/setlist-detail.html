@@ -39,10 +39,9 @@
               Name
               <input [(ngModel)]="editName" name="editName" required />
             </label>
-            <label>
-              Date
-              <input [(ngModel)]="editDate" name="editDate" type="date" />
-            </label>
+            <div class="duration-field">
+              <app-date-input [(value)]="editDate" [(valid)]="editDateValid" />
+            </div>
           </div>
           <label>
             Venue
@@ -101,20 +100,7 @@
               </li>
             }
           </ol>
-          <div class="add-song-row">
-            <label>
-              Add existing song
-              <select [(ngModel)]="selectedSongId" name="selectedSongId">
-                <option value="">Choose a song</option>
-                @for (song of songs(); track song._id) {
-                  <option [value]="song._id">
-                    {{ song.title }}{{ song.artist ? ' — ' + song.artist : '' }}
-                  </option>
-                }
-              </select>
-            </label>
-            <button type="button" class="secondary" (click)="addSong()">Add song</button>
-          </div>
+          <button type="button" class="secondary" (click)="pickerOpen.set(true)">Add songs</button>
         </section>
 
         <div class="detail-actions">
@@ -157,6 +143,16 @@
       >
         {{ message() }}
       </p>
+    }
+    @if (pickerOpen()) {
+      <app-song-picker
+        [setlistId]="current._id"
+        [bandId]="current.bandId"
+        [songs]="songs()"
+        [existingIds]="savedSongIds()"
+        (closed)="pickerOpen.set(false)"
+        (added)="songsAdded($event)"
+      />
     }
   </section>
 } @else {

@@ -1,5 +1,6 @@
 import { Setlist } from '../models/Setlist.js';
 import { Band } from '../models/Band.js';
+import { Song } from '../models/Song.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { emitSetlistChange } from '../sockets/index.js';
 
@@ -68,6 +69,36 @@ async function checkBandMembers(bandId: string, userIds: unknown[]) {
     throw new AppError(400, 'Every setlist member must belong to the band');
   }
   return members;
+}
+
+// Add several songs of the setlist's band to its end; songs already in the setlist are skipped.
+export async function addSongsToSetlist(id: string, songIds: string[]) {
+  const current = await Setlist.findById(id).select('bandId songs');
+  if (!current) throw new AppError(404, 'Setlist not found');
+  const foundCount = await Song.countDocuments({ _id: { $in: songIds }, bandId: current.bandId });
+  if (foundCount !== songIds.length) {
+    throw new AppError(400, "Every song must exist and belong to the setlist's band");
+  }
+  const existing = new Set(current.songs.map((entry) => String(entry.songId)));
+  const added = songIds.filter((songId) => !existing.has(songId));
+  const skipped = songIds.filter((songId) => existing.has(songId));
+  if (added.length) {
+    // Order numbers start at 1, so the next song is one past the current length.
+    const entries = added.map((songId, index) => ({
+      songId,
+      order: current.songs.length + index + 1,
+      transposeSemitones: 0,
+    }));
+    // The size check stops two people's adds from mixing up the order or adding a song twice.
+    const updated = await Setlist.findOneAndUpdate(
+      { _id: id, songs: { $size: current.songs.length } },
+      { $push: { songs: { $each: entries } } },
+      { returnDocument: 'after', runValidators: true },
+    );
+    if (!updated) throw new AppError(409, 'This setlist just changed. Please try again.');
+    emitSetlistChange(updated, 'updated');
+  }
+  return { setlist: await getSetlist(id), added, skipped };
 }
 
 // Add a user to a setlist's sharing list.

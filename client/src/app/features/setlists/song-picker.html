@@ -1,0 +1,117 @@
+<div class="picker-backdrop" (mousedown)="onBackdropPress($event)">
+  <div
+    #dialogBox
+    class="picker"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="song-picker-title"
+    tabindex="-1"
+  >
+    <header class="picker-top">
+      <h3 id="song-picker-title">Add songs</h3>
+      <label for="song-picker-search">Search songs</label>
+      <div class="search-box">
+        <input
+          #searchBox
+          id="song-picker-search"
+          type="text"
+          autocomplete="off"
+          placeholder="Search by title, artist, key or performer"
+          [value]="query()"
+          (input)="onSearch($event)"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="search-clear"
+            aria-label="Clear search"
+            (click)="clearSearch()"
+          >
+            ×
+          </button>
+        }
+      </div>
+      <p class="picker-count" role="status" aria-live="polite">{{ countLabel() }}</p>
+      <div class="picker-tools">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="!selectableSongs().length"
+          (click)="selectAllShown()"
+        >
+          Select all shown
+        </button>
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="!selectedIds().length"
+          (click)="clearSelection()"
+        >
+          Clear
+        </button>
+      </div>
+      <label class="picker-switch">
+        <input
+          type="checkbox"
+          role="switch"
+          [checked]="showExisting()"
+          (change)="onShowExisting($event)"
+        />
+        Show songs already in this setlist
+      </label>
+    </header>
+
+    <div class="picker-results">
+      @if (!songs().length) {
+        <p>
+          This band has no songs yet. Add some on the
+          <a [routerLink]="['/bands', bandId(), 'songs']">Songs tab</a>.
+        </p>
+      } @else if (!shownSongs().length && query().trim()) {
+        <p>No songs match</p>
+      } @else if (!shownSongs().length) {
+        <p>All of this band's songs are already in this setlist.</p>
+      }
+      <ul class="picker-list">
+        @for (song of shownSongs(); track song._id) {
+          <li>
+            <label class="picker-row" [class.picker-row-added]="isExisting(song)">
+              <input
+                type="checkbox"
+                [checked]="selectionNumber(song) > 0"
+                [disabled]="isExisting(song)"
+                (change)="toggleSong(song)"
+              />
+              <span class="picker-badge" [class.picker-badge-on]="selectionNumber(song) > 0">
+                @if (selectionNumber(song) > 0) {
+                  {{ selectionNumber(song) }}
+                }
+              </span>
+              <span class="picker-text">
+                <span class="picker-title">{{ song.title }}</span>
+                <span class="picker-details">{{ songDetails(song) }}</span>
+              </span>
+              @if (isExisting(song)) {
+                <span class="picker-chip">Added</span>
+              }
+            </label>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <footer class="picker-bottom">
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+      <div class="picker-actions">
+        <button type="button" class="secondary" [disabled]="saving()" (click)="close()">
+          Cancel
+        </button>
+        <button type="button" [disabled]="!selectedIds().length || saving()" (click)="addSongs()">
+          {{ saving() ? 'Adding...' : addLabel() }}
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>

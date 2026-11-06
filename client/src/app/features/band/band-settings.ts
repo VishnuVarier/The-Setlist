@@ -1,9 +1,9 @@
 // FILE: client/src/app/features/band/band-settings.ts
-// PURPOSE: Band settings tab (admins): details (name, photo), instruments, and a danger zone to delete the band.
+// PURPOSE: Band settings tab (admins): details (name, photo), instruments, default instruments, and a danger zone to delete the band.
 import { Component, ElementRef, OnInit, ViewChild, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ApiService, Band } from '../../core/api';
+import { ApiService, Band, BandMember } from '../../core/api';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog';
 import { formatInstrumentName, instrumentNameProblem } from '@setlist/shared/text';
 import { BandContext } from './band-context';
@@ -26,6 +26,9 @@ export class BandSettingsComponent implements OnInit {
   instrumentMessage = signal('');
   editingInstrument = signal('');
   renameText = '';
+  // Default instruments section.
+  defaultsMessage = signal('');
+  defaultsMessageType = signal<'success' | 'error'>('success');
   // Danger zone.
   dangerMessage = signal('');
 
@@ -179,12 +182,51 @@ export class BandSettingsComponent implements OnInit {
     });
   }
 
-  // Show the new instrument list without fetching the whole band again.
+  // Show the new instruments and member defaults without fetching the whole band again.
   private updateInstruments(band: Band) {
     const current = this.context.band();
     if (current) {
-      this.context.band.set({ ...current, instruments: band.instruments ?? [] });
+      this.context.band.set({
+        ...current,
+        instruments: band.instruments ?? [],
+        members: band.members ?? current.members,
+      });
     }
+  }
+
+  // ---------- Default instruments (each change saves straight away) ----------
+
+  // The member's default instrument with the band's spelling, or '' when there is none.
+  defaultInstrument(member: BandMember) {
+    const saved = (member.instrument || '').toLowerCase();
+    const list = this.context.band()?.instruments ?? [];
+    return list.find((item) => item.toLowerCase() === saved) || '';
+  }
+
+  // Save the chosen default; if saving fails, put the dropdown back and say why.
+  saveDefaultInstrument(member: BandMember, event: Event) {
+    const select = event.target as HTMLSelectElement;
+    const name = this.context.memberName(member);
+    this.api
+      .setMemberInstrument(
+        this.context.bandId(),
+        this.context.memberId(member),
+        select.value || null,
+      )
+      .subscribe({
+        next: (band) => {
+          this.updateInstruments(band);
+          this.defaultsMessage.set(`Default instrument saved for ${name}.`);
+          this.defaultsMessageType.set('success');
+        },
+        error: (error) => {
+          select.value = this.defaultInstrument(member);
+          this.defaultsMessage.set(
+            error.error?.message || 'Could not save the default instrument.',
+          );
+          this.defaultsMessageType.set('error');
+        },
+      });
   }
 
   // ---------- Danger zone ----------

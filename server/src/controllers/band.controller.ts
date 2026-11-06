@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   addBandInstrument,
   changeMemberRole,
+  setMemberInstrument,
   createBand,
   deleteBand,
   getBand,
@@ -30,6 +31,18 @@ export const getBandById: RequestHandler = async (request, response) => {
 export const postBand: RequestHandler = async (request, response) => {
   const input = z.object({ name: z.string().min(1) }).parse(request.body);
   response.status(201).json(await createBand(request.user!.id, input.name));
+};
+
+// Set or clear a member's default instrument for new songs.
+export const patchMemberInstrument: RequestHandler = async (request, response) => {
+  const input = z.object({ instrument: z.string().trim().min(1).nullable() }).parse(request.body);
+  response.json(
+    await setMemberInstrument(
+      String(request.params.id),
+      String(request.params.userId),
+      input.instrument,
+    ),
+  );
 };
 
 // Change a member's role while preserving at least one administrator.

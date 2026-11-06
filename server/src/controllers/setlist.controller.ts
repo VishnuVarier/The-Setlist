@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import {
+  addSongsToSetlist,
   createSetlist,
   deleteSetlist,
   getSetlist,
@@ -61,6 +62,20 @@ export const patchSetlist: RequestHandler = async (request, response) => {
 export const postShare: RequestHandler = async (request, response) => {
   const input = z.object({ userId: z.string().min(1), canEdit: z.boolean() }).parse(request.body);
   response.json(await shareSetlist(String(request.params.id), input.userId, input.canEdit));
+};
+
+// Add several songs to the end of a setlist with one request.
+export const postSetlistSongs: RequestHandler = async (request, response) => {
+  const input = z
+    .object({
+      songIds: z
+        .array(z.string().regex(/^[0-9a-f]{24}$/, 'Invalid song id'))
+        .min(1)
+        .max(100)
+        .refine((ids) => new Set(ids).size === ids.length, 'A song can only be sent once'),
+    })
+    .parse(request.body);
+  response.json(await addSongsToSetlist(String(request.params.id), input.songIds));
 };
 
 // Save a song key for one setlist without changing the song's original key.

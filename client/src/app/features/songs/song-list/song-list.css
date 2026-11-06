@@ -54,3 +54,16 @@
   font-size: 1.15rem;
   color: var(--color-text);
 }
+
+/* Search box above the cards, with the result count under it. */
+.song-search {
+  margin-top: 1rem;
+}
+.song-search label {
+  margin: 0 0 0.35rem;
+}
+.song-count {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}

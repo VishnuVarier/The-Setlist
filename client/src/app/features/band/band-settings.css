@@ -61,3 +61,29 @@
 .danger-zone h3 {
   color: var(--color-danger);
 }
+
+/* Default instruments: small note, then one row per member (name left, dropdown right). */
+.hint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.default-instruments {
+  max-width: 28rem;
+  padding: 0;
+  list-style: none;
+}
+.default-instruments li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.4rem 0;
+}
+.member-name {
+  font-weight: bold;
+}
+.default-instruments select {
+  width: 12rem;
+  min-width: 0;
+}

@@ -6,6 +6,7 @@ import {
   getBands,
   getBandPhotoById,
   patchBand,
+  patchMemberInstrument,
   patchMemberRole,
   postBand,
   patchInstrument,
@@ -51,6 +52,11 @@ bandRoutes.delete(
   removeBandInvite,
 );
 bandRoutes.patch('/:id/members/:userId', requireBandPermission('addMember'), patchMemberRole);
+bandRoutes.patch(
+  '/:id/members/:userId/instrument',
+  requireBandPermission('editBand'),
+  patchMemberInstrument,
+);
 bandRoutes.delete('/:id/members/:userId', requireBandPermission('addMember'), deleteMember);
 bandRoutes.get('/:id/songs', requireBandRole(['admin', 'member', 'viewer']), getSongsForBand);
 bandRoutes.patch('/:id', requireBandPermission('editBand'), patchBand);

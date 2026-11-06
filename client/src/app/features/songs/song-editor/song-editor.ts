@@ -32,7 +32,8 @@ export class SongEditorComponent implements OnInit {
   timeSignature = '4/4';
   durationMinutes = signal('');
   durationSecs = signal('');
-  lineupRows: Array<{ userId: string; instrument: string }> = [];
+  // Performer rows; every band member starts here on their default instrument.
+  lineupRows = signal<Array<{ userId: string; instrument: string }>>([]);
   // The band's instruments for the performer dropdowns.
   instruments = signal<string[]>(['Vocals']);
   timeSignatures = ['2/4', '3/4', '4/4', '6/8', '12/8'];
@@ -53,6 +54,12 @@ export class SongEditorComponent implements OnInit {
         if (band.instruments?.length) {
           this.instruments.set(band.instruments);
         }
+        this.lineupRows.set(
+          (band.members || []).map((item) => ({
+            userId: this.memberId(item),
+            instrument: this.startingInstrument(item),
+          })),
+        );
         const member = band.members?.find(
           (item) => this.memberId(item) === this.auth.currentUser()?.id,
         );
@@ -78,14 +85,21 @@ export class SongEditorComponent implements OnInit {
     return value >= 20 && value <= 300 ? '' : 'Tempo must be between 20 and 300 BPM.';
   }
 
+  // A member's default instrument, or the band's first instrument when they have none.
+  private startingInstrument(member: NonNullable<Band['members']>[number]) {
+    const saved = (member.instrument || '').toLowerCase();
+    const match = this.instruments().find((item) => item.toLowerCase() === saved);
+    return match || this.instruments()[0];
+  }
+
   // Add an empty performer row.
   addLineupRow() {
-    this.lineupRows = [...this.lineupRows, { userId: '', instrument: this.instruments()[0] }];
+    this.lineupRows.update((rows) => [...rows, { userId: '', instrument: this.instruments()[0] }]);
   }
 
   // Remove one performer row.
   removeLineupRow(index: number) {
-    this.lineupRows = this.lineupRows.filter((_, rowIndex) => rowIndex !== index);
+    this.lineupRows.update((rows) => rows.filter((_, rowIndex) => rowIndex !== index));
   }
 
   // Check the form, create the song, and open it.
@@ -109,7 +123,7 @@ export class SongEditorComponent implements OnInit {
       }
     }
     // Skip performer rows where no member was chosen.
-    const lineup = this.lineupRows.filter((row) => row.userId);
+    const lineup = this.lineupRows().filter((row) => row.userId);
     this.saving.set(true);
     this.api
       .createSong({

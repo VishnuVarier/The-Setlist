@@ -4,6 +4,7 @@ import {
   getSetlists,
   patchSetlist,
   postSetlist,
+  postSetlistSongs,
   postShare,
   postSongTranspose,
   removeSetlist,
@@ -31,6 +32,11 @@ setlistRoutes.get(
 );
 setlistRoutes.patch('/setlists/:id', requireSetlistPermission('editSetlist'), patchSetlist);
 setlistRoutes.post('/setlists/:id/share', requireSetlistPermission('editSetlist'), postShare);
+setlistRoutes.post(
+  '/setlists/:id/songs',
+  requireSetlistPermission('editSetlist'),
+  postSetlistSongs,
+);
 setlistRoutes.post(
   '/setlists/:id/songs/:songId/transpose',
   requireSetlistPermission('transposeSave'),

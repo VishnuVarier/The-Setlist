@@ -1,8 +1,8 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ApiService, Band, Setlist, Song } from '../../core/api';
+import { AddSongsResult, ApiService, Band, Setlist, Song } from '../../core/api';
 import { AuthService } from '../../core/auth';
 import { timeout } from 'rxjs';
 import { formatDurationWords, formatSetlistDuration } from '@setlist/shared/time';
@@ -10,13 +10,15 @@ import { capitalize, pluralize } from '@setlist/shared/text';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog';
 import { formatDate } from '@setlist/shared/date';
 import { transposeChord } from '@setlist/shared';
+import { DateInputComponent } from '../../shared/date-input/date-input';
+import { SongPickerComponent } from './song-picker';
 
 // One song row while editing: the song id as a plain string, never a populated object.
 type DraftSong = { songId: string; order: number; notes?: string; transposeSemitones: number };
 
 @Component({
   selector: 'app-setlist-detail',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, DateInputComponent, SongPickerComponent],
   templateUrl: './setlist-detail.html',
   styleUrl: './setlist-detail.css',
 })
@@ -24,7 +26,12 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
   setlist = signal<Setlist | undefined>(undefined);
   bandName = signal('');
   songs = signal<Song[]>([]);
-  selectedSongId = '';
+  // True while the "Add songs" dialog is open.
+  pickerOpen = signal(false);
+  // Ids of the songs saved in this setlist.
+  savedSongIds = computed(() => {
+    return (this.setlist()?.songs ?? []).map((song) => this.songId(song.songId));
+  });
   canEdit = signal(false);
   isAdmin = signal(false);
   bandMembers = signal<NonNullable<Band['members']>>([]);
@@ -36,6 +43,7 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
   editName = '';
   editVenue = '';
   editDate = '';
+  editDateValid = true;
   message = signal('');
   messageType = signal<'success' | 'error'>('success');
   private messageTimer?: ReturnType<typeof setTimeout>;
@@ -113,9 +121,9 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
     this.editName = current.name;
     this.editVenue = current.venue || '';
     this.editDate = current.date ? String(current.date).slice(0, 10) : '';
+    this.editDateValid = true;
     this.draftSongs = this.savedSongs();
     this.draftMembers = this.savedMemberIds();
-    this.selectedSongId = '';
     this.editingDetails.set(true);
   }
 
@@ -141,6 +149,10 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
     const name = this.editName.trim();
     if (!name) {
       this.showMessage('The setlist needs a name.', 'error');
+      return;
+    }
+    if (!this.editDateValid) {
+      this.showMessage('Enter a real date as dd-mm-yyyy.', 'error');
       return;
     }
     const changes: {
@@ -202,15 +214,23 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Add the chosen song to the end of the draft list.
-  addSong() {
-    if (!this.selectedSongId) return;
-    this.draftSongs.push({
-      songId: this.selectedSongId,
-      order: this.draftSongs.length + 1,
-      transposeSemitones: 0,
-    });
-    this.selectedSongId = '';
+  // The picker saved songs: show the new setlist, keep the draft in step, and say what happened.
+  songsAdded(result: AddSongsResult) {
+    this.setlist.set(result.setlist);
+    // Add to the draft too, or pressing Save would take the new songs out again.
+    for (const songId of result.added) {
+      this.draftSongs.push({
+        songId,
+        order: this.draftSongs.length + 1,
+        transposeSemitones: 0,
+      });
+    }
+    this.pickerOpen.set(false);
+    let text = `Added ${pluralize(result.added.length, 'song')}`;
+    if (result.skipped.length) {
+      text += `, ${result.skipped.length} already in setlist`;
+    }
+    this.showMessage(text, 'success');
   }
 
   // Remove one song from the draft list.

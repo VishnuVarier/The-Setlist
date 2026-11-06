@@ -8,6 +8,7 @@ import { catchError, switchMap, throwError } from 'rxjs';
 export interface BandMember {
   userId: string | { _id: string; name: string; email: string };
   role: 'admin' | 'member' | 'viewer';
+  // Default instrument for new songs; set in Band settings.
   instrument?: string;
 }
 export interface Band {
@@ -46,6 +47,12 @@ export interface Setlist {
     performerCount: number;
     performers?: string[];
   };
+}
+// What the server sends back after adding several songs to a setlist.
+export interface AddSongsResult {
+  setlist: Setlist;
+  added: string[];
+  skipped: string[];
 }
 export interface Song {
   _id: string;
@@ -202,6 +209,12 @@ export class ApiService {
   changeMemberRole(bandId: string, userId: string, role: 'admin' | 'member' | 'viewer') {
     return this.http.patch<Band>(`/api/bands/${bandId}/members/${userId}`, { role });
   }
+  // Set or clear (null) a member's default instrument for new songs (admins only).
+  setMemberInstrument(bandId: string, userId: string, instrument: string | null) {
+    return this.http.patch<Band>(`/api/bands/${bandId}/members/${userId}/instrument`, {
+      instrument,
+    });
+  }
   // Remove a member as an administrator.
   removeMember(bandId: string, userId: string) {
     return this.http.delete<Band>(`/api/bands/${bandId}/members/${userId}`);
@@ -254,6 +267,10 @@ export class ApiService {
   // Save the ordered songs assigned to a setlist.
   updateSetlistSongs(id: string, songs: Setlist['songs']) {
     return this.http.patch<Setlist>(`/api/setlists/${id}`, { songs });
+  }
+  // Add several songs to the end of a setlist with one request.
+  addSongsToSetlist(id: string, songIds: string[]) {
+    return this.http.post<AddSongsResult>(`/api/setlists/${id}/songs`, { songIds });
   }
   // Save one song's transpose value inside a setlist.
   transposeSetlistSong(id: string, songId: string, transposeSemitones: number) {

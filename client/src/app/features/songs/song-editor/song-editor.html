@@ -59,7 +59,7 @@
     }
 
     <h3>Performers</h3>
-    @for (row of lineupRows; track $index; let index = $index) {
+    @for (row of lineupRows(); track $index; let index = $index) {
       <div class="lineup-row">
         <select [(ngModel)]="row.userId" [name]="'performer-' + index">
           <option value="">Choose member</option>
