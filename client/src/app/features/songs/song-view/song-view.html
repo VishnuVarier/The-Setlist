@@ -181,37 +181,32 @@
       }
       @if (editingSong() && isAdmin()) {
         <h3 class="performers-heading">Performers</h3>
-        <ul class="performer-edit-list">
-          @for (performer of draftLineup; track $index) {
-            <li>
-              {{ draftPerformerName(performer.userId) }} ({{
-                instrumentLabel(performer.instrument)
-              }})
-              <button type="button" class="danger" (click)="removePerformer($index)">Remove</button>
-            </li>
-          }
-        </ul>
+        <!-- Same rows as the Add song page: member, instrument, Remove. -->
+        @for (row of draftLineup; track $index) {
+          <div class="lineup-row">
+            <select [(ngModel)]="row.userId" [attr.aria-label]="'Performer ' + ($index + 1)">
+              <option value="">Choose member</option>
+              @for (member of band()?.members ?? []; track memberId(member)) {
+                <option [value]="memberId(member)">{{ memberName(member) }}</option>
+              }
+            </select>
+            <select
+              [(ngModel)]="row.instrument"
+              [attr.aria-label]="'Instrument for performer ' + ($index + 1)"
+            >
+              @for (item of lineupInstruments(); track item) {
+                <option [value]="item">{{ item }}</option>
+              }
+            </select>
+            <button type="button" class="secondary" (click)="removePerformer($index)">
+              Remove
+            </button>
+          </div>
+        }
         @if (!draftLineup.length) {
           <p>No performers yet.</p>
         }
-        <label>
-          Add performer
-          <select [(ngModel)]="lineupUserId">
-            <option value="">Choose a member</option>
-            @for (member of band()?.members ?? []; track $index) {
-              <option [value]="memberId(member)">{{ memberName(member) }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          Instrument
-          <select [(ngModel)]="lineupInstrument">
-            @for (item of lineupInstruments(); track item) {
-              <option [value]="item">{{ item }}</option>
-            }
-          </select>
-        </label>
-        <button type="button" (click)="addPerformer()">Add performer</button>
+        <button type="button" class="secondary" (click)="addPerformer()">Add performer</button>
       }
     </section>
 
@@ -259,12 +254,22 @@
                 />
               </label>
             } @else if (isGuitarView(view)) {
-              <p class="capo-note">{{ capoLabel(view) }}</p>
+              <p class="capo-note">{{ capoLabel(view) }}{{ toneLabel(view) }}</p>
             } @else {
               <span></span>
             }
             <ng-container *ngTemplateOutlet="viewButtons" />
           </div>
+          @if (editingView() && canEdit(view) && isGuitarView(view)) {
+            <label class="tone-field">
+              Tone
+              <input
+                [(ngModel)]="view.tone"
+                maxlength="200"
+                placeholder="e.g. Clean, light chorus, bridge pickup"
+              />
+            </label>
+          }
           @if (editingView() && canEdit(view)) {
             @for (section of view.sections; track section.id; let index = $index) {
               <div class="song-section">

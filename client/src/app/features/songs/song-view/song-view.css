@@ -179,20 +179,7 @@
   width: 5rem;
 }
 
-/* Edit mode performer rows: name on the left, Remove lined up on the right. */
-.performer-edit-list {
-  max-width: 28rem;
-  padding: 0;
-}
-.performer-edit-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin: 0;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--color-subtle);
-}
-.performer-edit-list button {
-  padding: 0.35rem 0.7rem;
+/* Tone box under the capo while editing a guitar view. */
+.tone-field {
+  margin: 0 0 1rem;
 }

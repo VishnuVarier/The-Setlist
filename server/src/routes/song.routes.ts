@@ -5,7 +5,7 @@ import {
   patchSection,
   patchStructure,
   patchView,
-  patchViewCapo,
+  patchGuitarSettings,
   postSection,
   postSectionOrder,
   postSong,
@@ -20,7 +20,7 @@ songRoutes.get('/:id', getSongById);
 songRoutes.get('/:id/setlists', getSetlistsForSong);
 songRoutes.post('/', postSong);
 songRoutes.patch('/:id/views/:instrument', patchView);
-songRoutes.patch('/:id/views/:instrument/capo', patchViewCapo);
+songRoutes.patch('/:id/views/:instrument/guitar', patchGuitarSettings);
 songRoutes.patch('/:id/structure', patchStructure);
 songRoutes.delete('/:id', removeSong);
 songRoutes.post('/:id/views/:instrument/sections', postSection);

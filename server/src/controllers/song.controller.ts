@@ -13,7 +13,7 @@ import {
   updateSection,
   updateSongStructure,
   updateSongView,
-  setViewCapo,
+  setGuitarSettings,
 } from '../services/song.service.js';
 
 const userIdInput = z.preprocess((value) => {
@@ -86,15 +86,21 @@ export const postSong: RequestHandler = async (request, response) => {
   response.status(201).json(await createSong(songInput.parse(request.body), request.user!.id));
 };
 
-// Set the capo fret (0–11) on one guitar view.
-export const patchViewCapo: RequestHandler = async (request, response) => {
-  const input = z.object({ capo: z.number().int().min(0).max(11) }).parse(request.body);
+// Set the capo fret (0–11) and/or tone note on one guitar view.
+export const patchGuitarSettings: RequestHandler = async (request, response) => {
+  const input = z
+    .object({
+      capo: z.number().int().min(0).max(11).optional(),
+      tone: z.string().trim().max(200).optional(),
+    })
+    .refine((value) => value.capo !== undefined || value.tone !== undefined, 'Send a capo or tone')
+    .parse(request.body);
   response.json(
-    await setViewCapo(
+    await setGuitarSettings(
       String(request.params.id),
       request.user!.id,
       String(request.params.instrument),
-      input.capo,
+      input,
     ),
   );
 };

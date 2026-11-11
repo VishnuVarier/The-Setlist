@@ -76,8 +76,6 @@ export class SongViewComponent implements OnInit, OnDestroy {
   keyRoots = KEY_ROOTS;
   draftViews: SongView[] = [];
   sectionTypes = ['verse', 'chorus', 'bridge', 'instrumental', 'intro', 'outro', 'other'];
-  lineupUserId = '';
-  lineupInstrument = '';
   private messageTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
@@ -140,7 +138,6 @@ export class SongViewComponent implements OnInit, OnDestroy {
   private setBand(band: Band) {
     this.band.set(band);
     // The lineup dropdown starts on the band's first instrument.
-    this.lineupInstrument = this.lineupInstruments()[0];
     const member = band.members?.find(
       (item) =>
         (typeof item.userId === 'string' ? item.userId : item.userId._id) ===
@@ -232,6 +229,11 @@ export class SongViewComponent implements OnInit, OnDestroy {
   // Show the capo note, e.g. "Capo: 5", or "No Capo" when it is 0 or not set.
   capoLabel(view: SongView) {
     return view.capo ? `Capo: ${view.capo}` : 'No Capo';
+  }
+
+  // Show the tone note after the capo, e.g. " · Tone: Clean", or nothing when it is empty.
+  toneLabel(view: SongView) {
+    return view.tone ? ` · Tone: ${view.tone}` : '';
   }
 
   // Keep the capo box a whole number from 0 to 11 (empty or invalid becomes 0).
@@ -335,9 +337,10 @@ export class SongViewComponent implements OnInit, OnDestroy {
     if (!song) return;
     if (target === 'song' && !this.canSave()) return;
     if (target === 'view' && !this.canEdit()) return;
+    // Use the band's spelling so each row's instrument dropdown shows the right choice.
     this.draftLineup = song.lineup.map((item) => ({
       userId: this.entryUserId(item),
-      instrument: item.instrument,
+      instrument: this.instrumentLabel(item.instrument),
     }));
     const parts = durationToParts(song.durationSeconds);
     this.draftMinutes.set(parts.minutes);
@@ -508,8 +511,10 @@ export class SongViewComponent implements OnInit, OnDestroy {
       userId: this.entryUserId(item),
       instrument: item.instrument,
     }));
-    if (JSON.stringify(savedLineup) !== JSON.stringify(this.draftLineup)) {
-      changes.lineup = this.draftLineup;
+    // Skip performer rows where no member was chosen.
+    const draftLineup = this.draftLineup.filter((row) => row.userId);
+    if (JSON.stringify(savedLineup) !== JSON.stringify(draftLineup)) {
+      changes.lineup = draftLineup;
     }
     if (durationSeconds !== (song.durationSeconds ?? null)) {
       changes.durationSeconds = durationSeconds;
@@ -549,12 +554,20 @@ export class SongViewComponent implements OnInit, OnDestroy {
         section.content = capitalizeChords(section.content || '');
       }
     }
-    // 0. Save the capo if it changed (guitar views only).
+    // 0. Save the capo and tone if they changed (guitar views only).
     if (this.isGuitarView(draft)) {
       this.tidyCapo(draft);
-    }
-    if (this.isGuitarView(draft) && Number(draft.capo || 0) !== (saved?.capo || 0)) {
-      await lastValueFrom(this.api.updateViewCapo(song._id, instrument, Number(draft.capo || 0)));
+      const guitarChanges: { capo?: number; tone?: string } = {};
+      if (Number(draft.capo || 0) !== (saved?.capo || 0)) {
+        guitarChanges.capo = Number(draft.capo || 0);
+      }
+      const tone = (draft.tone || '').trim();
+      if (tone !== (saved?.tone || '')) {
+        guitarChanges.tone = tone;
+      }
+      if (Object.keys(guitarChanges).length) {
+        await lastValueFrom(this.api.updateGuitarSettings(song._id, instrument, guitarChanges));
+      }
     }
     // 1. Delete sections that were removed from the draft.
     for (const section of savedSections) {
@@ -747,17 +760,10 @@ export class SongViewComponent implements OnInit, OnDestroy {
     );
   }
 
-  // Return a band member's name from their user id (used for draft lineup rows).
-  draftPerformerName(userId: string) {
-    const member = this.band()?.members?.find((item) => this.memberId(item) === userId);
-    return member ? this.memberName(member) : userId;
-  }
-
-  // Add a performer to the draft lineup (admins only).
+  // Add an empty performer row to the draft lineup (admins only).
   addPerformer() {
-    if (!this.isAdmin() || !this.lineupUserId || !this.lineupInstrument) return;
-    this.draftLineup.push({ userId: this.lineupUserId, instrument: this.lineupInstrument });
-    this.lineupUserId = '';
+    if (!this.isAdmin()) return;
+    this.draftLineup.push({ userId: '', instrument: this.lineupInstruments()[0] });
   }
 
   // Remove a performer from the draft lineup (admins only).
