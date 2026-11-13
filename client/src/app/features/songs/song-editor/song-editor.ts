@@ -85,16 +85,26 @@ export class SongEditorComponent implements OnInit {
     return value >= 20 && value <= 300 ? '' : 'Tempo must be between 20 and 300 BPM.';
   }
 
-  // A member's default instrument, or the band's first instrument when they have none.
+  // A member's default instrument, else "Rhythm Guitar" (if the band has it), else the first one.
   private startingInstrument(member: NonNullable<Band['members']>[number]) {
-    const saved = (member.instrument || '').toLowerCase();
+    const saved = (member.instrument || '').trim().toLowerCase();
     const match = this.instruments().find((item) => item.toLowerCase() === saved);
-    return match || this.instruments()[0];
+    return match || this.newRowInstrument();
+  }
+
+  // Instrument for a new performer row: "Rhythm Guitar" when the band has it, else the first one.
+  private newRowInstrument() {
+    const list = this.instruments();
+    const rhythm = list.find((item) => item.trim().toLowerCase() === 'rhythm guitar');
+    return rhythm || list[0];
   }
 
   // Add an empty performer row.
   addLineupRow() {
-    this.lineupRows.update((rows) => [...rows, { userId: '', instrument: this.instruments()[0] }]);
+    this.lineupRows.update((rows) => [
+      ...rows,
+      { userId: '', instrument: this.newRowInstrument() },
+    ]);
   }
 
   // Remove one performer row.

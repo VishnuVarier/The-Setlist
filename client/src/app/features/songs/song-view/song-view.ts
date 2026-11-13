@@ -179,13 +179,14 @@ export class SongViewComponent implements OnInit, OnDestroy {
     return [...ownViews, ...otherViews];
   }
 
-  // Pick the default view type for an instrument (guitar/keyboard=chords, vocals=lyrics, others=notes).
+  // Pick the view type from the instrument name (guitar/keyboard/piano/bass=chords, vocal=lyrics, others=notes).
   private defaultViewType(instrument: string) {
-    const name = instrument.toLowerCase();
-    if (name.includes('guitar') || name.includes('keyboard')) {
+    const name = instrument.trim().toLowerCase();
+    const chordWords = ['guitar', 'keyboard', 'piano', 'bass'];
+    if (chordWords.some((word) => name.includes(word))) {
       return 'chords';
     }
-    if (name === 'vocals') {
+    if (name.includes('vocal')) {
       return 'lyrics';
     }
     return 'notes';
@@ -193,6 +194,11 @@ export class SongViewComponent implements OnInit, OnDestroy {
 
   // Return a section heading like "Verse:" from the section type.
   sectionHeading(section: Song['views'][number]['sections'][number]) {
+    // "Other" sections use their custom title when one is filled in.
+    const customTitle = (section.customTitle || '').trim();
+    if (section.type === 'other' && customTitle) {
+      return `${customTitle}:`;
+    }
     return `${capitalize(section.type)}:`;
   }
 
@@ -200,6 +206,13 @@ export class SongViewComponent implements OnInit, OnDestroy {
   lineupInstruments() {
     const list = this.band()?.instruments;
     return list && list.length ? list : ['Vocals'];
+  }
+
+  // Instrument for a new performer row: "Rhythm Guitar" when the band has it, else the first one.
+  private newRowInstrument() {
+    const list = this.lineupInstruments();
+    const rhythm = list.find((item) => item.trim().toLowerCase() === 'rhythm guitar');
+    return rhythm || list[0];
   }
 
   // Show an instrument with the band's spelling (old songs may say "guitar"; the band says "Guitar").
@@ -215,10 +228,9 @@ export class SongViewComponent implements OnInit, OnDestroy {
     return capitalize(text);
   }
 
-  // True for views that hold chords: chord views, and any guitar or keyboard view (e.g. "Rhythm Guitar").
+  // True for views that hold chords; this comes from the name only (e.g. "Rhythm Guitar", "Piano").
   isChordView(view: SongView) {
-    const name = view.instrument.toLowerCase();
-    return view.type === 'chords' || name.includes('guitar') || name.includes('keyboard');
+    return this.defaultViewType(view.instrument) === 'chords';
   }
 
   // True for guitar views (any instrument name containing "guitar"); only these have a capo.
@@ -580,10 +592,14 @@ export class SongViewComponent implements OnInit, OnDestroy {
     for (const section of draft.sections) {
       const original = savedSections.find((item) => item.id === section.id);
       if (!original) continue;
-      const changes: { type?: string; content?: string; notes?: string } = {};
+      const changes: { type?: string; content?: string; notes?: string; customTitle?: string } = {};
       if (section.type !== original.type) changes.type = section.type;
       if (section.content !== original.content) changes.content = section.content;
       if ((section.notes || '') !== (original.notes || '')) changes.notes = section.notes || '';
+      const customTitle = (section.customTitle || '').trim();
+      if (customTitle !== (original.customTitle || '')) {
+        changes.customTitle = customTitle;
+      }
       if (Object.keys(changes).length) {
         await lastValueFrom(this.api.updateSongSection(song._id, instrument, section.id, changes));
       }
@@ -600,6 +616,7 @@ export class SongViewComponent implements OnInit, OnDestroy {
           label: section.type,
           content: section.content,
           notes: section.notes || '',
+          customTitle: (section.customTitle || '').trim(),
         }),
       );
       const view = updated.views.find((item) => item.instrument === instrument);
@@ -637,6 +654,35 @@ export class SongViewComponent implements OnInit, OnDestroy {
     });
   }
 
+  // True when this tab has a notation saved on the server (so it can be deleted).
+  isSavedView(view: SongView) {
+    return !!this.song()?.views.some(
+      (item) => item.instrument.toLowerCase() === view.instrument.toLowerCase(),
+    );
+  }
+
+  // Ask first, then delete the selected tab's whole notation (admins only).
+  async deleteNotation(view: SongView) {
+    const song = this.song();
+    if (!song || !this.isAdmin() || !this.isSavedView(view)) return;
+    const label = this.instrumentLabel(view.instrument);
+    const confirmed = await this.confirmDialog.open({
+      title: 'Delete notation',
+      message: `Delete the ${label} notation and all its sections?`,
+      confirmLabel: 'Delete notation',
+    });
+    if (!confirmed) return;
+    this.api.deleteSongView(song._id, view.instrument).subscribe({
+      next: (updated) => {
+        this.song.set(updated);
+        this.selectedInstrument.set(this.ownInstrument() || this.tabViews()[0]?.instrument || '');
+        this.showMessage(`${label} notation deleted.`, 'success');
+      },
+      error: (error) =>
+        this.showMessage(error.error?.message || 'Could not delete the notation.', 'error'),
+    });
+  }
+
   // Add an empty section to the selected tab's draft.
   addDraftSection() {
     const view = this.selectedView();
@@ -650,6 +696,7 @@ export class SongViewComponent implements OnInit, OnDestroy {
       order: view.sections.length,
       content: '',
       notes: '',
+      customTitle: '',
     });
   }
 
@@ -763,7 +810,7 @@ export class SongViewComponent implements OnInit, OnDestroy {
   // Add an empty performer row to the draft lineup (admins only).
   addPerformer() {
     if (!this.isAdmin()) return;
-    this.draftLineup.push({ userId: '', instrument: this.lineupInstruments()[0] });
+    this.draftLineup.push({ userId: '', instrument: this.newRowInstrument() });
   }
 
   // Remove a performer from the draft lineup (admins only).

@@ -144,7 +144,7 @@ export async function addBandInstrument(bandId: string, rawName: string) {
   ).populate('members.userId', 'name email');
 }
 
-// Remove an instrument unless it is the last one or a song in the band still uses it.
+// Remove an instrument unless it is the last one or a song or member default still uses it.
 export async function removeBandInstrument(bandId: string, rawName: string) {
   const found = await Band.findById(bandId);
   if (!found) throw new AppError(404, 'Band not found');
@@ -159,20 +159,27 @@ export async function removeBandInstrument(bandId: string, rawName: string) {
     bandId,
     $or: [{ 'lineup.instrument': sameName }, { 'views.instrument': sameName }],
   });
-  if (usedBy > 0) {
+  // Count members who have it as their default instrument for new songs.
+  const memberCount = band.members.filter(
+    (member) => (member.instrument || '').trim().toLowerCase() === target.toLowerCase(),
+  ).length;
+  if (usedBy > 0 || memberCount > 0) {
+    const parts = [];
+    if (usedBy > 0) {
+      parts.push(`${usedBy} song${usedBy === 1 ? '' : 's'}`);
+    }
+    if (memberCount > 0) {
+      parts.push(`${memberCount} member default${memberCount === 1 ? '' : 's'}`);
+    }
     throw new AppError(
       409,
-      `${target} is used by ${usedBy} song${usedBy === 1 ? '' : 's'}. Remove it from those songs first.`,
+      `${target} is used by ${parts.join(' and ')}. Change those first, then delete it.`,
     );
   }
-  // Members whose default instrument was this one go back to having no default.
   return Band.findByIdAndUpdate(
     bandId,
-    {
-      $set: { instruments: list.filter((item) => item !== target) },
-      $unset: { 'members.$[member].instrument': '' },
-    },
-    { returnDocument: 'after', arrayFilters: [{ 'member.instrument': sameName }] },
+    { $set: { instruments: list.filter((item) => item !== target) } },
+    { returnDocument: 'after' },
   ).populate('members.userId', 'name email');
 }
 

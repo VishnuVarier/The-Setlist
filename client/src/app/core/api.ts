@@ -82,6 +82,8 @@ export interface Song {
       order: number;
       content: string;
       notes?: string;
+      // Only used when type is "other": a custom heading.
+      customTitle?: string;
     }>;
   }>;
 }
@@ -391,7 +393,13 @@ export class ApiService {
   addSongSection(
     id: string,
     instrument: string,
-    section: { type: string; label?: string; content: string; notes?: string },
+    section: {
+      type: string;
+      label?: string;
+      content: string;
+      notes?: string;
+      customTitle?: string;
+    },
   ) {
     return this.http.post<Song>(`/api/songs/${id}/views/${instrument}/sections`, section);
   }
@@ -400,12 +408,22 @@ export class ApiService {
     id: string,
     instrument: string,
     sectionId: string,
-    changes: { type?: string; label?: string; content?: string; notes?: string },
+    changes: {
+      type?: string;
+      label?: string;
+      content?: string;
+      notes?: string;
+      customTitle?: string;
+    },
   ) {
     return this.http.patch<Song>(
       `/api/songs/${id}/views/${instrument}/sections/${sectionId}`,
       changes,
     );
+  }
+  // Delete one whole instrument view (notation) from a song (admins only).
+  deleteSongView(id: string, instrument: string) {
+    return this.http.delete<Song>(`/api/songs/${id}/views/${instrument}`);
   }
   // Delete one section from an instrument view.
   deleteSongSection(id: string, instrument: string, sectionId: string) {

@@ -38,6 +38,8 @@ const songSchema = new Schema({
           content: String,
           // Optional performer notes, e.g. "start after the drum fill".
           notes: String,
+          // Only used when type is "other": a custom heading, e.g. "Back to Black - Verse".
+          customTitle: { type: String, maxlength: 60, trim: true },
         },
       ],
     },

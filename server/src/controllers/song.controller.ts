@@ -4,6 +4,7 @@ import {
   addSection,
   createSong,
   deleteSection,
+  deleteView,
   deleteSong,
   getSong,
   listSongSetlists,
@@ -24,6 +25,8 @@ const userIdInput = z.preprocess((value) => {
   }
 }, z.string().min(1));
 const lineupInput = z.object({ userId: userIdInput, instrument: z.string().min(1) });
+// Optional custom heading for "other" sections: plain text, trimmed, max 60 characters.
+const customTitleInput = z.string().trim().max(60).optional();
 const songInput = z.object({
   bandId: z.string().min(1),
   title: z.string().min(1),
@@ -58,6 +61,7 @@ const songInput = z.object({
               order: z.number().int(),
               content: z.string().default(''),
               notes: z.string().optional(),
+              customTitle: customTitleInput,
             }),
           )
           .default([]),
@@ -118,6 +122,7 @@ export const patchView: RequestHandler = async (request, response) => {
           order: z.number().int(),
           content: z.string(),
           notes: z.string().optional(),
+          customTitle: customTitleInput,
         }),
       ),
     })
@@ -176,6 +181,7 @@ export const postSection: RequestHandler = async (request, response) => {
       label: z.string().optional(),
       content: z.string().default(''),
       notes: z.string().optional(),
+      customTitle: customTitleInput,
     })
     .parse(request.body);
   const song = await addSection(
@@ -195,6 +201,7 @@ export const patchSection: RequestHandler = async (request, response) => {
       label: z.string().optional(),
       content: z.string().optional(),
       notes: z.string().optional(),
+      customTitle: customTitleInput,
     })
     .parse(request.body);
   const song = await updateSection(
@@ -203,6 +210,16 @@ export const patchSection: RequestHandler = async (request, response) => {
     String(request.params.instrument),
     String(request.params.sectionId),
     input,
+  );
+  response.json(song);
+};
+
+// Remove one whole instrument view (notation) from a song (admins only).
+export const removeView: RequestHandler = async (request, response) => {
+  const song = await deleteView(
+    String(request.params.id),
+    request.user!.id,
+    String(request.params.instrument),
   );
   response.json(song);
 };

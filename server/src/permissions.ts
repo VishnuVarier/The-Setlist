@@ -9,6 +9,7 @@ export type Action =
   | 'editView'
   | 'transposeSave'
   | 'deleteSong'
+  | 'deleteView'
   | 'deleteSetlist';
 
 // Keep the permission matrix in one place for every HTTP and socket guard.

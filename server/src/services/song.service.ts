@@ -56,7 +56,12 @@ export async function createSong(input: Record<string, unknown>, userId: string)
     )
   )
     throw new AppError(400, 'Every performer must belong to the band');
-  return Song.create({ ...input, createdBy: userId });
+  // Each view's chart type follows its instrument name.
+  const views = ((input.views as Array<{ instrument: string }> | undefined) || []).map((view) => ({
+    ...view,
+    type: defaultViewType(view.instrument),
+  }));
+  return Song.create({ ...input, views, createdBy: userId });
 }
 
 // Update one instrument view without replacing other views.
@@ -64,10 +69,19 @@ export async function updateSongView(
   id: string,
   userId: string,
   instrument: string,
-  sections: Array<{ id: string; type: string; label: string; order: number; content: string }>,
+  sections: Array<{
+    id: string;
+    type: string;
+    label: string;
+    order: number;
+    content: string;
+    customTitle?: string;
+  }>,
   type: string,
 ) {
   await loadEditableView(id, userId, instrument);
+  // The chart type always follows the instrument name, whatever the client sent.
+  type = defaultViewType(instrument);
   const updated = await Song.findOneAndUpdate(
     { _id: id, 'views.instrument': instrument },
     { $set: { 'views.$.sections': sections, 'views.$.type': type } },
@@ -175,14 +189,15 @@ async function loadEditableView(id: string, userId: string, instrument: string) 
   return { song, view };
 }
 
-// Pick the default view type for an instrument (any guitar or keyboard=chords, vocals=lyrics, others=notes).
+// Pick the view type from the instrument name (guitar/keyboard/piano/bass=chords, vocal=lyrics, others=notes).
 function defaultViewType(instrument: string) {
-  const name = instrument.toLowerCase();
-  // "Rhythm Guitar", "Lead Guitar" etc. are guitars too; keyboards also play chords.
-  if (name.includes('guitar') || name.includes('keyboard')) {
+  const name = instrument.trim().toLowerCase();
+  // "Rhythm Guitar", "Lead Guitar", "Bass Guitar" etc. all play chords.
+  const chordWords = ['guitar', 'keyboard', 'piano', 'bass'];
+  if (chordWords.some((word) => name.includes(word))) {
     return 'chords';
   }
-  if (name === 'vocals') {
+  if (name.includes('vocal')) {
     return 'lyrics';
   }
   return 'notes';
@@ -229,7 +244,13 @@ export async function addSection(
   id: string,
   userId: string,
   instrument: string,
-  input: { type: SectionType; label?: string; content: string; notes?: string },
+  input: {
+    type: SectionType;
+    label?: string;
+    content: string;
+    notes?: string;
+    customTitle?: string;
+  },
 ) {
   const { song, view: existingView } = await loadEditableView(id, userId, instrument);
   let view = existingView;
@@ -244,6 +265,7 @@ export async function addSection(
     order: view.sections.length,
     content: input.content,
     notes: input.notes ?? '',
+    customTitle: input.customTitle ?? '',
   });
   return song.save();
 }
@@ -254,7 +276,13 @@ export async function updateSection(
   userId: string,
   instrument: string,
   sectionId: string,
-  input: { type?: SectionType; label?: string; content?: string; notes?: string },
+  input: {
+    type?: SectionType;
+    label?: string;
+    content?: string;
+    notes?: string;
+    customTitle?: string;
+  },
 ) {
   const { song, view } = await loadEditableView(id, userId, instrument);
   const section = findSection(view, sectionId) as {
@@ -262,6 +290,7 @@ export async function updateSection(
     label?: string | null;
     content?: string | null;
     notes?: string | null;
+    customTitle?: string | null;
   };
   if (input.type !== undefined) {
     section.type = input.type;
@@ -274,6 +303,9 @@ export async function updateSection(
   }
   if (input.notes !== undefined) {
     section.notes = input.notes;
+  }
+  if (input.customTitle !== undefined) {
+    section.customTitle = input.customTitle;
   }
   return song.save();
 }
@@ -336,6 +368,28 @@ export async function deleteSong(id: string, userId: string) {
     emitSetlistChange(setlist, 'updated');
   }
   await song.deleteOne();
+}
+
+// Delete one whole instrument view (notation) from a song (admin only).
+export async function deleteView(id: string, userId: string, instrument: string) {
+  const song = await Song.findById(id);
+  if (!song) {
+    throw new AppError(404, 'Song not found');
+  }
+  const band = await Band.findById(song.bandId);
+  const member = band?.members.find((item) => item.userId.toString() === userId);
+  if (!member || !can(member.role as Role, 'deleteView')) {
+    throw new AppError(403, "You don't have permission to do that.");
+  }
+  // Instrument names are compared ignoring case.
+  const remaining = song.views.filter(
+    (item) => item.instrument.toLowerCase() !== instrument.toLowerCase(),
+  );
+  if (remaining.length === song.views.length) {
+    throw new AppError(404, 'Notation not found');
+  }
+  song.set('views', remaining);
+  return song.save();
 }
 
 // Song keys are not changed here; setlist entries own transpose values.

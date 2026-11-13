@@ -259,6 +259,17 @@
               <span></span>
             }
             <ng-container *ngTemplateOutlet="viewButtons" />
+            <!-- In song edit mode, admins can delete this tab's saved notation. -->
+            @if (editingSong() && isAdmin() && isSavedView(view)) {
+              <button
+                type="button"
+                class="danger"
+                [disabled]="saving()"
+                (click)="deleteNotation(view)"
+              >
+                Delete notation
+              </button>
+            }
           </div>
           @if (editingView() && canEdit(view) && isGuitarView(view)) {
             <label class="tone-field">
@@ -283,6 +294,16 @@
                       }
                     </select>
                   </label>
+                  <!-- Custom title box beside the dropdown, shown only for "Other" sections. -->
+                  @if (section.type === 'other') {
+                    <input
+                      type="text"
+                      [(ngModel)]="section.customTitle"
+                      maxlength="60"
+                      placeholder="Custom title"
+                      aria-label="Custom title"
+                    />
+                  }
                   <button type="button" (click)="moveDraftSection(index, -1)">↑</button>
                   <button type="button" (click)="moveDraftSection(index, 1)">↓</button>
                   <button type="button" class="danger" (click)="removeDraftSection(index)">
