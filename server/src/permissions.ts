@@ -7,11 +7,14 @@ export type Action =
   | 'createSong'
   | 'editSetlist'
   | 'editView'
+  | 'editAnyView'
   | 'transposeSave'
   | 'deleteSong'
   | 'deleteView'
   | 'deleteSetlist';
 
+// editView = own performer tab or the shared view of an instrument you play;
+// editAnyView = any tab, including another performer's or a former performer's (admins only).
 // Keep the permission matrix in one place for every HTTP and socket guard.
 export function can(role: Role, action: Action) {
   if (action === 'view') return true;

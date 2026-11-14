@@ -7,6 +7,7 @@ import { AuthService } from '../../core/auth';
 import { timeout } from 'rxjs';
 import { formatDurationWords, formatSetlistDuration } from '@setlist/shared/time';
 import { capitalize, pluralize } from '@setlist/shared/text';
+import { sortPerformers, sortTexts } from '@setlist/shared/sort';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog';
 import { formatDate } from '@setlist/shared/date';
 import { transposeChord } from '@setlist/shared';
@@ -72,7 +73,13 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
           this.api.band(String(setlist.bandId)).subscribe({
             next: (band) => {
               this.bandName.set(band.name);
-              this.bandMembers.set(band.members || []);
+              // Members are listed by name (a sorted copy).
+              this.bandMembers.set(
+                sortPerformers(band.members || [], (member) => ({
+                  name: this.memberName(member),
+                  id: this.memberId(member),
+                })),
+              );
               const member = band.members?.find(
                 (item) =>
                   (typeof item.userId === 'string' ? item.userId : item.userId._id) ===
@@ -305,14 +312,14 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
 
   // Names of the saved setlist members, e.g. "Vishnu, Meerkat".
   setlistMemberNames() {
-    return (this.setlist()?.members || [])
+    const names = (this.setlist()?.members || [])
       .map((member) => {
         if (typeof member !== 'string') return member.name;
         const bandMember = this.bandMembers().find((item) => this.memberId(item) === member);
         return bandMember ? this.memberName(bandMember) : '';
       })
-      .filter((name) => name)
-      .join(', ');
+      .filter((name) => name);
+    return sortTexts(names).join(', ');
   }
 
   // Tick or untick a band member for this setlist.
@@ -346,7 +353,7 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
   // List a setlist song's performers as "Name (instrument)".
   songPerformers(value: string | { _id: string }) {
     const lineup = this.findSong(value)?.lineup || [];
-    const names = lineup.map((item) => {
+    const names = lineupByName(lineup).map((item) => {
       const name = typeof item.userId === 'string' ? item.userId : item.userId.name;
       return `${name} (${capitalize(item.instrument)})`;
     });
@@ -364,4 +371,13 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
     this.messageType.set(type);
     if (type === 'success') this.messageTimer = setTimeout(() => this.message.set(''), 4000);
   }
+}
+
+// Sort a song's lineup by performer name, then instrument (a copy; for display only).
+function lineupByName(lineup: Song['lineup']) {
+  return sortPerformers(lineup, (item) => ({
+    name: typeof item.userId === 'string' ? '' : item.userId.name,
+    instrument: item.instrument,
+    id: typeof item.userId === 'string' ? item.userId : item.userId._id,
+  }));
 }

@@ -8,6 +8,7 @@ import { LiveUpdatesService } from '../../core/live-updates';
 import { formatSetlistDuration } from '@setlist/shared/time';
 import { formatDate } from '@setlist/shared/date';
 import { pluralize } from '@setlist/shared/text';
+import { sortTexts } from '@setlist/shared/sort';
 
 @Component({
   selector: 'app-setlists',
@@ -79,10 +80,10 @@ export class SetlistsComponent implements OnInit, OnDestroy {
 
   // The setlist's chosen performers, separated by commas.
   memberNames(setlist: Setlist) {
-    return (setlist.members || [])
+    const names = (setlist.members || [])
       .map((member) => (typeof member === 'string' ? '' : member.name))
-      .filter((name) => name)
-      .join(', ');
+      .filter((name) => name);
+    return sortTexts(names).join(', ');
   }
 
   // Format a stored date like "1 Nov 2026".

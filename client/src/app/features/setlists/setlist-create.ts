@@ -1,5 +1,6 @@
 // FILE: client/src/app/features/setlists/setlist-create.ts
 // PURPOSE: Page for creating a new setlist in a band.
+import { sortPerformers } from '@setlist/shared/sort';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -35,7 +36,13 @@ export class SetlistCreateComponent implements OnInit {
     this.bandId = this.route.snapshot.paramMap.get('bandId') ?? '';
     this.api.band(this.bandId).subscribe({
       next: (band) => {
-        this.bandMembers.set(band.members || []);
+        // Members are listed by name (a sorted copy).
+        this.bandMembers.set(
+          sortPerformers(band.members || [], (member) => ({
+            name: this.memberName(member),
+            id: this.memberId(member),
+          })),
+        );
         this.chosenMembers = (band.members || []).map((member) => this.memberId(member));
       },
       error: (error) => this.message.set(error.error?.message || 'Could not load the band.'),

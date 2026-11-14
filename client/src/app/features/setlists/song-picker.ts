@@ -17,6 +17,7 @@ import { AddSongsResult, ApiService, Song } from '../../core/api';
 import { songMatchesQuery } from '../../shared/song-search';
 import { formatDurationWords } from '@setlist/shared/time';
 import { capitalize, pluralize } from '@setlist/shared/text';
+import { sortPerformers } from '@setlist/shared/sort';
 
 @Component({
   selector: 'app-song-picker',
@@ -195,11 +196,20 @@ export class SongPickerComponent implements AfterViewInit, OnDestroy {
       song.durationSeconds === undefined || song.durationSeconds === null
         ? '--:--'
         : formatDurationWords(song.durationSeconds);
-    const performers = (song.lineup || []).map((item) => {
+    const performers = lineupByName(song.lineup || []).map((item) => {
       const name = typeof item.userId === 'string' ? item.userId : item.userId.name;
       return `${name} (${capitalize(item.instrument)})`;
     });
     const artist = song.artist || 'Unknown artist';
     return `${artist} · Key: ${song.originalKey} · ${duration} · ${performers.join(', ') || 'No performers'}`;
   }
+}
+
+// Sort a song's lineup by performer name, then instrument (a copy; for display only).
+function lineupByName(lineup: Song['lineup']) {
+  return sortPerformers(lineup, (item) => ({
+    name: typeof item.userId === 'string' ? '' : item.userId.name,
+    instrument: item.instrument,
+    id: typeof item.userId === 'string' ? item.userId : item.userId._id,
+  }));
 }

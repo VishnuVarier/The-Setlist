@@ -68,7 +68,7 @@
           }
         </select>
         <select [(ngModel)]="row.instrument" [name]="'performerInstrument-' + index">
-          @for (instrument of instruments(); track instrument) {
+          @for (instrument of sortedInstruments(); track instrument) {
             <option [value]="instrument">{{ instrument }}</option>
           }
         </select>

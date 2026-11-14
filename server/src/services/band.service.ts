@@ -114,6 +114,12 @@ export async function renameBandInstrument(bandId: string, oldRawName: string, n
     { $set: { 'views.$[view].instrument': newName } },
     { arrayFilters: [{ 'view.instrument': sameName }] },
   );
+  // Deleted notation tabs keep pointing at the renamed instrument.
+  await Song.updateMany(
+    { bandId, 'removedNotations.instrument': sameName },
+    { $set: { 'removedNotations.$[removed].instrument': newName } },
+    { arrayFilters: [{ 'removed.instrument': sameName }] },
+  );
   // Members whose default instrument was the old name follow the rename.
   return Band.findByIdAndUpdate(
     bandId,

@@ -68,8 +68,27 @@ export interface Song {
   timeSignature?: string;
   durationSeconds?: number;
   lineup: Array<{ userId: string | { _id: string; name: string }; instrument: string }>;
+  // When true (the default), the capo "-" / "+" buttons move every guitar tab together.
+  capoLinked?: boolean;
+  // Lineup entries whose notation tab was deleted on purpose (no tab until added again).
+  removedNotations?: Array<{ instrument: string; performerId: string }>;
+  // Only in the reply to a lineup save: notations that followed an instrument change, and
+  // the ones that could not move because the new instrument already had content.
+  lineupChanges?: {
+    moved: Array<{ performerId: string; from: string; to: string }>;
+    conflicts: Array<{ performerId: string; from: string; to: string }>;
+  };
   views: Array<{
     instrument: string;
+    // A performer's own tab (user id); missing means the shared view of the instrument.
+    performerId?: string;
+    // Chord tabs: "sounding" = concert chords; "shapes" = shapes played with a capo.
+    chordMode?: 'sounding' | 'shapes';
+    // Shapes mode only: the capo the shapes were written for (0-11).
+    writtenCapo?: number;
+    // Client only, never sent: a legacy view (no performerId) shown as its only performer's tab;
+    // it is assigned to that performer on the next save.
+    adoptedLegacy?: boolean;
     type: string;
     // Guitar views only: capo fret (0 or missing = no capo).
     capo?: number;
@@ -82,7 +101,7 @@ export interface Song {
       order: number;
       content: string;
       notes?: string;
-      // Only used when type is "other": a custom heading.
+      // The heading of a "divider" (song title) or a legacy "other" section.
       customTitle?: string;
     }>;
   }>;
@@ -339,8 +358,13 @@ export class ApiService {
     instrument: string,
     type: string,
     sections: Song['views'][number]['sections'],
+    performerId = '',
   ) {
-    return this.http.patch<Song>(`/api/songs/${id}/views/${instrument}`, { type, sections });
+    return this.http.patch<Song>(
+      `/api/songs/${id}/views/${instrument}`,
+      { type, sections },
+      { params: performerParams(performerId) },
+    );
   }
   // Save only the changed song details; null clears the duration or tempo.
   updateSongStructure(
@@ -385,9 +409,51 @@ export class ApiService {
     }
     return this.http.patch<Song>(`/api/songs/${id}/structure`, body);
   }
-  // Save the changed capo fret (0–11) and/or tone note of a guitar view.
-  updateGuitarSettings(id: string, instrument: string, changes: { capo?: number; tone?: string }) {
-    return this.http.patch<Song>(`/api/songs/${id}/views/${instrument}/guitar`, changes);
+  // Save one tab's changed capo (0-11) and tone (guitar), and/or chord mode and written capo.
+  updateGuitarSettings(
+    id: string,
+    instrument: string,
+    changes: {
+      capo?: number;
+      tone?: string;
+      chordMode?: 'sounding' | 'shapes';
+      writtenCapo?: number;
+    },
+    performerId = '',
+  ) {
+    return this.http.patch<Song>(`/api/songs/${id}/views/${instrument}/guitar`, changes, {
+      params: performerParams(performerId),
+    });
+  }
+  // Move every linked guitar tab's capo one step (-1 or +1); it wraps around 0-11.
+  stepSongCapo(id: string, delta: -1 | 1) {
+    return this.http.post<Song>(`/api/songs/${id}/capo-step`, { delta });
+  }
+  // Delete a performer's notation tab (its view, if any, is removed; the empty tab is hidden).
+  removeNotation(id: string, instrument: string, performerId: string) {
+    return this.http.delete<Song>(`/api/songs/${id}/notations`, {
+      body: { instrument, performerId },
+    });
+  }
+  // Add a deleted notation tab back (empty).
+  restoreNotation(id: string, instrument: string, performerId: string) {
+    return this.http.post<Song>(`/api/songs/${id}/notations`, { instrument, performerId });
+  }
+  // Move a performer's notation to another instrument they play (never overwrites content).
+  moveNotation(id: string, instrument: string, performerId: string, toInstrument: string) {
+    return this.http.post<Song>(`/api/songs/${id}/notations/move`, {
+      instrument,
+      performerId,
+      toInstrument,
+    });
+  }
+  // Give the unassigned (legacy) view of an instrument to one performer.
+  assignSongView(id: string, instrument: string, performerId: string) {
+    return this.http.patch<Song>(`/api/songs/${id}/views/${instrument}/assign`, { performerId });
+  }
+  // Turn "Link capo changes across tabs" on or off.
+  setSongCapoLinked(id: string, capoLinked: boolean) {
+    return this.http.patch<Song>(`/api/songs/${id}/capo-link`, { capoLinked });
   }
   // Add one section to an instrument view (the server creates the view if needed).
   addSongSection(
@@ -400,8 +466,11 @@ export class ApiService {
       notes?: string;
       customTitle?: string;
     },
+    performerId = '',
   ) {
-    return this.http.post<Song>(`/api/songs/${id}/views/${instrument}/sections`, section);
+    return this.http.post<Song>(`/api/songs/${id}/views/${instrument}/sections`, section, {
+      params: performerParams(performerId),
+    });
   }
   // Change only the type, label, content and/or notes of one section.
   updateSongSection(
@@ -415,25 +484,38 @@ export class ApiService {
       notes?: string;
       customTitle?: string;
     },
+    performerId = '',
   ) {
     return this.http.patch<Song>(
       `/api/songs/${id}/views/${instrument}/sections/${sectionId}`,
       changes,
+      { params: performerParams(performerId) },
     );
   }
-  // Delete one whole instrument view (notation) from a song (admins only).
-  deleteSongView(id: string, instrument: string) {
-    return this.http.delete<Song>(`/api/songs/${id}/views/${instrument}`);
-  }
-  // Delete one section from an instrument view.
-  deleteSongSection(id: string, instrument: string, sectionId: string) {
-    return this.http.delete<Song>(`/api/songs/${id}/views/${instrument}/sections/${sectionId}`);
-  }
-  // Save a new section order as a list of section ids.
-  reorderSongSections(id: string, instrument: string, sectionIds: string[]) {
-    return this.http.post<Song>(`/api/songs/${id}/views/${instrument}/sections/reorder`, {
-      sectionIds,
+  // Delete one whole view (notation) from a song (admins only); performerId picks a performer's tab.
+  deleteSongView(id: string, instrument: string, performerId = '') {
+    return this.http.delete<Song>(`/api/songs/${id}/views/${instrument}`, {
+      params: performerParams(performerId),
     });
   }
+  // Delete one section from a view.
+  deleteSongSection(id: string, instrument: string, sectionId: string, performerId = '') {
+    return this.http.delete<Song>(`/api/songs/${id}/views/${instrument}/sections/${sectionId}`, {
+      params: performerParams(performerId),
+    });
+  }
+  // Save a new section order as a list of section ids.
+  reorderSongSections(id: string, instrument: string, sectionIds: string[], performerId = '') {
+    return this.http.post<Song>(
+      `/api/songs/${id}/views/${instrument}/sections/reorder`,
+      { sectionIds },
+      { params: performerParams(performerId) },
+    );
+  }
   // Save a transpose value on one setlist entry, never on the original song.
+}
+
+// Query params for a view request: ?performer=<userId> for a performer's tab, none for the shared view.
+function performerParams(performerId: string): Record<string, string> {
+  return performerId ? { performer: performerId } : {};
 }

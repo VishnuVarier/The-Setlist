@@ -7,6 +7,7 @@ import { ApiService, Song } from '../../../core/api';
 import { BandContext } from '../../band/band-context';
 import { formatDurationWords } from '@setlist/shared/time';
 import { capitalize, pluralize } from '@setlist/shared/text';
+import { sortPerformers } from '@setlist/shared/sort';
 import { songMatchesQuery } from '../../../shared/song-search';
 
 @Component({
@@ -98,10 +99,19 @@ export class SongListComponent implements OnInit {
 
   // List the song's performers as "Name (Instrument)".
   songPerformers(song: Song) {
-    const names = (song.lineup || []).map((item) => {
+    const names = lineupByName(song.lineup || []).map((item) => {
       const name = typeof item.userId === 'string' ? item.userId : item.userId.name;
       return `${name} (${capitalize(item.instrument)})`;
     });
     return names.join(', ') || 'No performers';
   }
+}
+
+// Sort a song's lineup by performer name, then instrument (a copy; for display only).
+function lineupByName(lineup: Song['lineup']) {
+  return sortPerformers(lineup, (item) => ({
+    name: typeof item.userId === 'string' ? '' : item.userId.name,
+    instrument: item.instrument,
+    id: typeof item.userId === 'string' ? item.userId : item.userId._id,
+  }));
 }

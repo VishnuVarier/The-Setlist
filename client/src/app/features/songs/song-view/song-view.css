@@ -4,6 +4,8 @@
 /* One song section; the margin leaves a blank line before the next section. */
 .song-section {
   margin-bottom: 1.5em;
+  /* Sections fade in when you switch instrument tabs. */
+  animation: fade-in var(--motion-normal) var(--motion-ease);
 }
 
 /* "Verse:" style heading above each section. */
@@ -57,11 +59,15 @@
 /* Tab strip: tabs sit on a line; the selected tab joins the panel below it. */
 .view-tabs {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.25rem;
+  /* Many performer tabs scroll sideways instead of wrapping. */
+  overflow-x: auto;
+  overflow-y: hidden;
   border-bottom: 1px solid var(--color-border-strong);
 }
 .view-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
   background: transparent;
   color: var(--color-text-muted);
   border: 1px solid transparent;
@@ -84,11 +90,6 @@
   color: var(--color-warning-text);
 }
 
-/* Sections fade in when you switch instrument tabs. */
-.song-section {
-  animation: fade-in var(--motion-normal) var(--motion-ease);
-}
-
 /* Read mode: performers fold open/closed; the summary line works like a drop-down. */
 .performers {
   margin: 0.75rem 0;
@@ -99,7 +100,8 @@
 }
 
 /* "Add to setlist" dropdown with its button beside it (song's own page, edit mode). */
-.add-to-setlist {
+.add-to-setlist,
+.copy-from {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -167,6 +169,11 @@
 .capo-note {
   font-weight: bold;
   margin: 0.5rem 0;
+  /* Read mode header "Tone: ... | Capo: N": wraps cleanly on narrow screens. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
 }
 /* "Capo" label and its number box side by side; the box is narrow. */
 .capo-field {
@@ -175,8 +182,140 @@
   gap: 0.5rem;
   margin: 0;
 }
-.capo-field input {
-  width: 5rem;
+.capo-field input,
+.written-capo input {
+  width: 3.5rem;
+  text-align: center;
+}
+/* Small square "-" / "+" capo buttons. */
+.capo-step {
+  min-width: 2.25rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+.header-sep,
+.shapes-hint,
+.group-note {
+  color: var(--color-text-muted);
+}
+/* Read mode: capo caption with the preview buttons beside it. */
+.capo-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.capo-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.capo-link input {
+  width: auto;
+}
+
+/* "Chords on this tab are": two buttons, and the "Written for capo" box in shapes mode. */
+.chord-mode {
+  border: 1px solid var(--color-subtle);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.chord-mode-buttons,
+.add-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.written-capo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.shapes-hint {
+  font-size: 0.875rem;
+  margin: 0.25rem 0;
+}
+.copy-from {
+  margin: 0 0 1rem;
+}
+
+/* ---- Song title groups drawn as a tree (pure CSS; nothing is stored in the data) ---- */
+.section-group {
+  --tree-indent: 1.25rem;
+  --tree-branch: 0.9rem;
+  --tree-line: var(--color-border-strong);
+  margin-bottom: 1rem;
+}
+/* Editor: a song title row with an accent bar on the left. */
+.divider-row {
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-accent-soft);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.divider-row label {
+  display: block;
+  margin: 0.5rem 0 0;
+}
+.copy-title {
+  margin-top: 0.5rem;
+}
+/* Read mode: a large heading with a rule line, and the optional note in muted text. */
+.group-heading {
+  border-bottom: 2px solid var(--color-border-strong);
+  margin-bottom: 0.5rem;
+}
+.group-title {
+  font-size: 1.25rem;
+  margin: 0.25rem 0;
+}
+.group-note {
+  margin: 0 0 0.25rem;
+}
+/* The sections of a named group: indented, with a rail on the left and a branch into each. */
+.group-items.tree {
+  margin-left: var(--tree-indent);
+}
+.group-items.tree > .tree-item {
+  position: relative;
+  padding-left: calc(var(--tree-branch) + 0.5rem);
+  /* Padding instead of margin, so the rail has no gaps between sections. */
+  margin-bottom: 0;
+  padding-bottom: 1.5em;
+}
+/* The rail: runs the full height of every section (like "├"). */
+.group-items.tree > .tree-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--tree-line);
+}
+/* The last section's rail stops at its branch (like "└"). */
+.group-items.tree > .tree-item:last-child::before {
+  bottom: auto;
+  height: 0.8rem;
+}
+/* The short horizontal branch into each section. */
+.group-items.tree > .tree-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.8rem;
+  width: var(--tree-branch);
+  border-top: 2px solid var(--tree-line);
+}
+/* Narrow phones: a smaller indent so the music keeps its width. */
+@media (max-width: 480px) {
+  .section-group {
+    --tree-indent: 0.4rem;
+    --tree-branch: 0.6rem;
+  }
 }
 
 /* Tone box under the capo while editing a guitar view. */

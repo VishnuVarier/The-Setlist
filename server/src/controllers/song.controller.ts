@@ -15,7 +15,14 @@ import {
   updateSongStructure,
   updateSongView,
   setGuitarSettings,
+  setCapoLinked,
+  assignView,
+  moveNotation,
+  removeNotation,
+  restoreNotation,
+  stepLinkedCapo,
 } from '../services/song.service.js';
+import { SECTION_TYPES } from '@setlist/shared/songs';
 
 const userIdInput = z.preprocess((value) => {
   try {
@@ -25,8 +32,19 @@ const userIdInput = z.preprocess((value) => {
   }
 }, z.string().min(1));
 const lineupInput = z.object({ userId: userIdInput, instrument: z.string().min(1) });
-// Optional custom heading for "other" sections: plain text, trimmed, max 60 characters.
+// Optional heading for "divider" (song title) and legacy "other" sections: plain text, max 60.
 const customTitleInput = z.string().trim().max(60).optional();
+// Every section type, including "divider" and the legacy "other", from the shared list.
+const sectionType = z.enum(SECTION_TYPES);
+// How a chord tab's typed chords are meant, and the capo the shapes were written for (0-11).
+const chordModeInput = z.enum(['sounding', 'shapes']).optional();
+const writtenCapoInput = z.number().int().min(0).max(11).optional();
+
+// The performer of a tab from ?performer=<userId>; empty means the shared view.
+function performerParam(request: Parameters<RequestHandler>[0]) {
+  const value = request.query.performer;
+  return typeof value === 'string' ? value.trim() : '';
+}
 const songInput = z.object({
   bandId: z.string().min(1),
   title: z.string().min(1),
@@ -48,15 +66,7 @@ const songInput = z.object({
           .array(
             z.object({
               id: z.string(),
-              type: z.enum([
-                'verse',
-                'chorus',
-                'bridge',
-                'instrumental',
-                'intro',
-                'outro',
-                'other',
-              ]),
+              type: sectionType,
               label: z.string(),
               order: z.number().int(),
               content: z.string().default(''),
@@ -90,26 +100,102 @@ export const postSong: RequestHandler = async (request, response) => {
   response.status(201).json(await createSong(songInput.parse(request.body), request.user!.id));
 };
 
-// Set the capo fret (0–11) and/or tone note on one guitar view.
+// Set one tab's capo (0-11; 12 is stored as 0) and tone, and/or its chord mode and written capo.
 export const patchGuitarSettings: RequestHandler = async (request, response) => {
   const input = z
     .object({
-      capo: z.number().int().min(0).max(11).optional(),
+      capo: z.number().int().min(0).max(12).optional(),
       tone: z.string().trim().max(200).optional(),
+      chordMode: chordModeInput,
+      writtenCapo: writtenCapoInput,
     })
-    .refine((value) => value.capo !== undefined || value.tone !== undefined, 'Send a capo or tone')
+    .refine((value) => Object.values(value).some((item) => item !== undefined), 'Send a setting')
     .parse(request.body);
   response.json(
     await setGuitarSettings(
       String(request.params.id),
       request.user!.id,
       String(request.params.instrument),
+      performerParam(request),
       input,
     ),
   );
 };
 
-// Update one instrument-specific song view.
+// Move every linked guitar tab's capo one step up or down (wrapping around 0-11).
+export const postCapoStep: RequestHandler = async (request, response) => {
+  const input = z.object({ delta: z.union([z.literal(-1), z.literal(1)]) }).parse(request.body);
+  response.json(await stepLinkedCapo(String(request.params.id), request.user!.id, input.delta));
+};
+
+// A notation is named by its instrument and performer (a lineup pair).
+const notationInput = z.object({
+  instrument: z.string().trim().min(1),
+  performerId: z.string().trim().min(1),
+});
+
+// Delete a performer's notation tab (removes its view and hides the empty tab).
+export const deleteNotation: RequestHandler = async (request, response) => {
+  const input = notationInput.parse(request.body);
+  response.json(
+    await removeNotation(
+      String(request.params.id),
+      request.user!.id,
+      input.instrument,
+      input.performerId,
+    ),
+  );
+};
+
+// Add a deleted notation tab back (empty).
+export const postNotation: RequestHandler = async (request, response) => {
+  const input = notationInput.parse(request.body);
+  response.json(
+    await restoreNotation(
+      String(request.params.id),
+      request.user!.id,
+      input.instrument,
+      input.performerId,
+    ),
+  );
+};
+
+// Move a performer's notation to another instrument they play: { instrument, performerId, toInstrument }.
+export const postNotationMove: RequestHandler = async (request, response) => {
+  const input = notationInput
+    .extend({ toInstrument: z.string().trim().min(1) })
+    .parse(request.body);
+  response.json(
+    await moveNotation(
+      String(request.params.id),
+      request.user!.id,
+      input.instrument,
+      input.performerId,
+      input.toInstrument,
+    ),
+  );
+};
+
+// Give the unassigned (legacy) view of an instrument to one performer.
+export const patchAssignView: RequestHandler = async (request, response) => {
+  const input = z.object({ performerId: z.string().trim().min(1) }).parse(request.body);
+  response.json(
+    await assignView(
+      String(request.params.id),
+      request.user!.id,
+      String(request.params.instrument),
+      input.performerId,
+    ),
+  );
+};
+
+// Turn "Link capo changes across tabs" on or off.
+export const patchCapoLink: RequestHandler = async (request, response) => {
+  const input = z.object({ capoLinked: z.boolean() }).parse(request.body);
+  response.json(await setCapoLinked(String(request.params.id), request.user!.id, input.capoLinked));
+};
+
+// Create or update one view; ?performer=<userId> picks a performer's own tab.
 export const patchView: RequestHandler = async (request, response) => {
   const input = z
     .object({
@@ -117,7 +203,7 @@ export const patchView: RequestHandler = async (request, response) => {
       sections: z.array(
         z.object({
           id: z.string(),
-          type: z.enum(['verse', 'chorus', 'bridge', 'instrumental', 'intro', 'outro', 'other']),
+          type: sectionType,
           label: z.string(),
           order: z.number().int(),
           content: z.string(),
@@ -125,6 +211,8 @@ export const patchView: RequestHandler = async (request, response) => {
           customTitle: customTitleInput,
         }),
       ),
+      chordMode: chordModeInput,
+      writtenCapo: writtenCapoInput,
     })
     .parse(request.body);
   response.json(
@@ -132,8 +220,9 @@ export const patchView: RequestHandler = async (request, response) => {
       String(request.params.id),
       request.user!.id,
       String(request.params.instrument),
+      performerParam(request),
       input.sections,
-      input.type,
+      { chordMode: input.chordMode, writtenCapo: input.writtenCapo },
     ),
   );
 };
@@ -163,16 +252,6 @@ export const patchStructure: RequestHandler = async (request, response) => {
   response.json(await updateSongStructure(String(request.params.id), request.user!.id, input));
 };
 
-const sectionType = z.enum([
-  'verse',
-  'chorus',
-  'bridge',
-  'instrumental',
-  'intro',
-  'outro',
-  'other',
-]);
-
 // Add a new section to one instrument view.
 export const postSection: RequestHandler = async (request, response) => {
   const input = z
@@ -188,6 +267,7 @@ export const postSection: RequestHandler = async (request, response) => {
     String(request.params.id),
     request.user!.id,
     String(request.params.instrument),
+    performerParam(request),
     input,
   );
   response.status(201).json(song);
@@ -208,6 +288,7 @@ export const patchSection: RequestHandler = async (request, response) => {
     String(request.params.id),
     request.user!.id,
     String(request.params.instrument),
+    performerParam(request),
     String(request.params.sectionId),
     input,
   );
@@ -220,6 +301,7 @@ export const removeView: RequestHandler = async (request, response) => {
     String(request.params.id),
     request.user!.id,
     String(request.params.instrument),
+    performerParam(request),
   );
   response.json(song);
 };
@@ -230,6 +312,7 @@ export const removeSection: RequestHandler = async (request, response) => {
     String(request.params.id),
     request.user!.id,
     String(request.params.instrument),
+    performerParam(request),
     String(request.params.sectionId),
   );
   response.json(song);
@@ -246,6 +329,7 @@ export const postSectionOrder: RequestHandler = async (request, response) => {
     String(request.params.id),
     request.user!.id,
     String(request.params.instrument),
+    performerParam(request),
     input.sectionIds,
   );
   response.json(song);

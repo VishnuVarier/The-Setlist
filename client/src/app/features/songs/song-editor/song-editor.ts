@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, Band } from '../../../core/api';
 import { AuthService } from '../../../core/auth';
 import { capitalize } from '@setlist/shared/text';
+import { sortPerformers, sortTexts } from '@setlist/shared/sort';
 import { joinKey, KEY_ROOTS } from '../../../shared/song-fields';
 import { DurationInputComponent } from '../../../shared/duration-input/duration-input';
 import { durationFromParts } from '@setlist/shared/time';
@@ -36,6 +37,8 @@ export class SongEditorComponent implements OnInit {
   lineupRows = signal<Array<{ userId: string; instrument: string }>>([]);
   // The band's instruments for the performer dropdowns.
   instruments = signal<string[]>(['Vocals']);
+  // The same instruments in alphabetical order, for the dropdowns only.
+  sortedInstruments = computed(() => sortTexts(this.instruments()));
   timeSignatures = ['2/4', '3/4', '4/4', '6/8', '12/8'];
 
   constructor(
@@ -55,10 +58,12 @@ export class SongEditorComponent implements OnInit {
           this.instruments.set(band.instruments);
         }
         this.lineupRows.set(
-          (band.members || []).map((item) => ({
-            userId: this.memberId(item),
-            instrument: this.startingInstrument(item),
-          })),
+          this.sortRows(
+            (band.members || []).map((item) => ({
+              userId: this.memberId(item),
+              instrument: this.startingInstrument(item),
+            })),
+          ),
         );
         const member = band.members?.find(
           (item) => this.memberId(item) === this.auth.currentUser()?.id,
@@ -99,17 +104,31 @@ export class SongEditorComponent implements OnInit {
     return rhythm || list[0];
   }
 
-  // Add an empty performer row.
+  // Add an empty performer row; rows are re-sorted, so blank rows go last.
   addLineupRow() {
-    this.lineupRows.update((rows) => [
-      ...rows,
-      { userId: '', instrument: this.newRowInstrument() },
-    ]);
+    this.lineupRows.update((rows) =>
+      this.sortRows([...rows, { userId: '', instrument: this.newRowInstrument() }]),
+    );
+  }
+
+  // Sort performer rows by member name, then instrument (on load, add and remove only,
+  // never while a dropdown is changing).
+  private sortRows(rows: Array<{ userId: string; instrument: string }>) {
+    return sortPerformers(rows, (row) => {
+      const member = this.bandMembers().find((item) => this.memberId(item) === row.userId);
+      return {
+        name: member ? this.memberName(member) : '',
+        instrument: row.instrument,
+        id: row.userId,
+      };
+    });
   }
 
   // Remove one performer row.
   removeLineupRow(index: number) {
-    this.lineupRows.update((rows) => rows.filter((_, rowIndex) => rowIndex !== index));
+    this.lineupRows.update((rows) =>
+      this.sortRows(rows.filter((_, rowIndex) => rowIndex !== index)),
+    );
   }
 
   // Check the form, create the song, and open it.

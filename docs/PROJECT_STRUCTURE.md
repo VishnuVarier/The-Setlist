@@ -25,8 +25,8 @@ The-Setlist/
 │       ├── index.js
 │       ├── scales.js
 │       ├── scales.test.js
-│       ├── transpose.js
-│       └── transpose.test.js
+│       ├── transpose.js        # chords + hyphen chord runs ("D-D#-F"); flats if the line uses flats
+│       └── transpose.test.js   # node:test cases incl. chord runs, bar lines, x2, N.C.
 ├── server/
 │   ├── .env
 │   ├── .env.example
@@ -71,6 +71,16 @@ Angular also creates client support files such as `client/.vscode/`, `client/pub
 | `docs/`                                       | Project commands, server notes, and this structure guide.       | implemented |
 | `shared/package.json`                         | Defines the shared JavaScript package and test command.         | implemented |
 | `shared/text/`                                | Shared `pluralize` helper plus test (`@setlist/shared/text`).   | implemented |
+| `shared/songs/` | `@setlist/shared/songs`: section types (incl. `divider` = "Song title"), `groupSections` (flat list → title groups) and `songMatchesQuery` (also matches divider titles), with `index.test.js`. | implemented |
+| `shared/sort/` | `@setlist/shared/sort`: the one display-ordering module (`Intl.Collator`, case-insensitive, "Guitar 2" before "Guitar 10", stable ties, always sorts a copy): `sortTexts`, `sortPerformers`, `sortTabs`, with `index.test.js`. | implemented |
+| Display order | Notation tabs by instrument then performer ([Unassigned], [Former performer] last; the user's own tab is selected, not moved first); performers by name then instrument everywhere; instrument dropdowns A–Z (Band settings chips keep their order). | implemented |
+| Notation add / delete | `Song.removedNotations` [{ instrument, performerId }]: a deleted tab stays hidden until "Add notation" (a saved view always wins). `buildNotationTabs` and `countDistinctPerformers` live in `shared/songs/`. | implemented |
+| Lineup instrument changes | `applyLineupChange` (shared, run only in `updateSongStructure`, one write): one removed + one added entry for a performer moves their notation; a target with content is never overwritten (reported back as a conflict). | implemented |
+| Stranded notations | A view whose performer/instrument is not in the lineup: "[Name · not in lineup]" or "[Former performer]", shown to admins and its performer, with "Move to…" and "Delete notation". | implemented |
+| `client/src/shared-songs.d.ts`, `server/src/shared.d.ts` | Hand-written types for the shared plain-JS helpers used by the client and server. | implemented |
+| Song notation tabs | One tab per performer, never a shared tab: "<Instrument>" for a lone performer, "<Instrument> [<name>]" when several play it, plus "[Former performer]" and "[Unassigned]" (legacy views without `performerId`; a lone performer adopts theirs on the next save). | implemented |
+| Capo linking | `Song.capoLinked` (default true): "-" / "+" step every guitar tab together, each wrapping 0–11 on its own; typing a number changes one tab. | implemented |
+| Capo follows transpose | `chordTabDisplay` in `shared/musicTheory/transpose.js`: base capo > 0 → capo (base + t) mod 12, shape typed + W − base; base 0 → capo 0, shape typed + W + t. | implemented |
 | `shared/musicTheory/`                         | Shared western, Carnatic, and transposition helpers plus tests. | implemented |
 | `server/package.json`, `server/tsconfig.json` | Define server scripts and strict NodeNext TypeScript settings.  | implemented |
 | `server/.env.example`, `server/.env`          | Document and locally hold development configuration.            | implemented |

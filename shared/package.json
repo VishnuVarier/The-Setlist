@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "main": "musicTheory/index.js",
-  "exports": { ".": "./musicTheory/index.js", "./time": "./time/index.js", "./date": "./date/index.js", "./text": "./text/index.js" },
+  "exports": { ".": "./musicTheory/index.js", "./time": "./time/index.js", "./date": "./date/index.js", "./text": "./text/index.js", "./songs": "./songs/index.js", "./sort": "./sort/index.js" },
   "scripts": {
     "test": "node --test"
   }

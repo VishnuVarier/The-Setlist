@@ -64,7 +64,7 @@
         </label>
         <label>
           Tempo (BPM)
-          <input [(ngModel)]="draftTempo" inputmode="numeric" placeholder="e.g. 120" />
+          <input [(ngModel)]="draftTempo" inputmode="numeric" />
         </label>
         <!-- Inside a setlist the key is changed with Transpose only, not here. -->
         @if (!contextSetlist()) {
@@ -101,9 +101,9 @@
         </p>
         <!-- Performers fold open and closed like a drop-down. -->
         <details class="performers">
-          <summary>Performers ({{ currentSong.lineup.length }})</summary>
+          <summary>Performers ({{ performerCount() }})</summary>
           <ul class="performer-list">
-            @for (performer of currentSong.lineup; track $index) {
+            @for (performer of sortedLineup(); track $index) {
               <li>{{ performerName(performer) }} ({{ instrumentLabel(performer.instrument) }})</li>
             }
           </ul>
@@ -223,18 +223,40 @@
       @if (!tabViews().length) {
         <p>No notations have been saved yet.</p>
       }
-      <!-- Tab strip: one tab per instrument; the selected tab joins the panel below. -->
+      <!-- Edit mode: add back a notation tab that was deleted. -->
+      @if (editMode() && addableNotations().length) {
+        <div class="copy-from">
+          <label>
+            Add notation
+            <select [(ngModel)]="addNotationKey">
+              <option value="">Choose a performer</option>
+              @for (item of addableNotations(); track item.key) {
+                <option [value]="item.key">{{ addableLabel(item) }}</option>
+              }
+            </select>
+          </label>
+          <button
+            type="button"
+            class="secondary"
+            [disabled]="!addNotationKey"
+            (click)="addNotation()"
+          >
+            Add notation
+          </button>
+        </div>
+      }
+      <!-- Tab strip: one tab per instrument or performer; it scrolls sideways on small screens. -->
       <div class="view-tabs" role="tablist">
-        @for (view of tabViews(); track view.instrument) {
+        @for (view of tabViews(); track viewKey(view)) {
           <button
             type="button"
             role="tab"
             class="view-tab"
             [class.active]="isSelected(view)"
             [attr.aria-selected]="isSelected(view)"
-            (click)="selectInstrument(view.instrument)"
+            (click)="selectTab(view)"
           >
-            {{ instrumentLabel(view.instrument) }}
+            {{ tabLabel(view) }}
           </button>
         }
       </div>
@@ -243,24 +265,71 @@
           <!-- Top of the tab: capo on the left (guitar only), Edit view / Save / Cancel on the right. -->
           <div class="tab-panel-top">
             @if (editingView() && canEdit(view) && isGuitarView(view)) {
-              <label class="capo-field">
-                Capo
+              <div class="capo-field">
+                <label for="capo-input">Capo</label>
+                <button
+                  type="button"
+                  class="secondary capo-step"
+                  aria-label="Capo down"
+                  (click)="stepCapo(view, -1)"
+                >
+                  -
+                </button>
                 <input
-                  type="number"
-                  min="0"
-                  max="11"
+                  id="capo-input"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
                   [(ngModel)]="view.capo"
                   (blur)="tidyCapo(view)"
                 />
-              </label>
+                <button
+                  type="button"
+                  class="secondary capo-step"
+                  aria-label="Capo up"
+                  (click)="stepCapo(view, 1)"
+                >
+                  +
+                </button>
+              </div>
             } @else if (isGuitarView(view)) {
-              <p class="capo-note">{{ capoLabel(view) }}{{ toneLabel(view) }}</p>
+              <!-- Read mode: "Tone: ... | Capo: N" with a local, unsaved capo preview. -->
+              <div class="capo-preview">
+                <p class="capo-note">
+                  <span>Tone: {{ toneText(view) }}</span>
+                  <span class="header-sep" aria-hidden="true">|</span>
+                  <span>Capo: {{ shownCapo(view) }}</span>
+                </p>
+                @if (!editMode()) {
+                  <button
+                    type="button"
+                    class="secondary capo-step"
+                    aria-label="Preview capo down"
+                    (click)="previewCapoStep(view, -1)"
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary capo-step"
+                    aria-label="Preview capo up"
+                    (click)="previewCapoStep(view, 1)"
+                  >
+                    +
+                  </button>
+                  @if (hasCapoPreview()) {
+                    <button type="button" class="secondary" (click)="resetCapoPreview()">
+                      Reset capo
+                    </button>
+                  }
+                }
+              </div>
             } @else {
               <span></span>
             }
             <ng-container *ngTemplateOutlet="viewButtons" />
-            <!-- In song edit mode, admins can delete this tab's saved notation. -->
-            @if (editingSong() && isAdmin() && isSavedView(view)) {
+            <!-- In edit mode every tab can be deleted (admins any, members their own). -->
+            @if (editMode() && canDeleteNotation(view)) {
               <button
                 type="button"
                 class="danger"
@@ -271,90 +340,335 @@
               </button>
             }
           </div>
+          <!-- Unassigned (legacy) tab: give it to a performer, or copy it to one who has content. -->
+          <!-- Stranded tab: move it to one of the performer's current instruments, or delete it. -->
+          @if (!editMode() && moveTargets(view).length) {
+            <div class="copy-from">
+              <label>
+                Move to…
+                <select [(ngModel)]="moveToInstrument">
+                  <option value="">Choose an instrument</option>
+                  @for (instrument of moveTargets(view); track instrument) {
+                    <option [value]="instrument">{{ instrumentLabel(instrument) }}</option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="!moveToInstrument || assigning()"
+                (click)="moveStranded(view)"
+              >
+                {{
+                  moveToInstrument && moveTargetHasContent(view, moveToInstrument)
+                    ? 'Copy to'
+                    : 'Move'
+                }}
+              </button>
+            </div>
+          }
+          @if (!editMode() && isFormerTab(view) && canDeleteNotation(view)) {
+            <button type="button" class="danger" (click)="deleteNotation(view)">
+              Delete notation
+            </button>
+          }
+          @if (!editMode() && isUnassignedTab(view) && assignTargets(view).length) {
+            <div class="copy-from">
+              <label>
+                Assign to
+                <select [(ngModel)]="assignTo">
+                  <option value="">Choose a performer</option>
+                  @for (performerId of assignTargets(view); track performerId) {
+                    <option [value]="performerId">{{ performerNameById(performerId) }}</option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="!assignTo || assigning()"
+                (click)="assignUnassigned(view)"
+              >
+                {{ assignTo && targetHasContent(view, assignTo) ? 'Copy to' : 'Assign' }}
+              </button>
+            </div>
+          }
+          @if (editingView() && canEdit(view) && isGuitarView(view) && canChangeCapo()) {
+            <label class="capo-link">
+              <input type="checkbox" [checked]="capoLinked()" (change)="toggleCapoLinked($event)" />
+              Link capo changes across tabs
+            </label>
+          }
+          @if (editingView() && canEdit(view) && isChordView(view)) {
+            <fieldset class="chord-mode">
+              <legend>Chords on this tab are</legend>
+              <div class="chord-mode-buttons">
+                <button
+                  type="button"
+                  [class.secondary]="isShapesMode(view)"
+                  [attr.aria-pressed]="!isShapesMode(view)"
+                  (click)="setChordMode(view, 'sounding')"
+                >
+                  Concert chords (what sounds)
+                </button>
+                <button
+                  type="button"
+                  [class.secondary]="!isShapesMode(view)"
+                  [attr.aria-pressed]="isShapesMode(view)"
+                  (click)="setChordMode(view, 'shapes')"
+                >
+                  Shapes I play (with a capo)
+                </button>
+              </div>
+              @if (isShapesMode(view)) {
+                <label class="written-capo">
+                  Written for capo
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="2"
+                    [(ngModel)]="view.writtenCapo"
+                    (blur)="tidyWrittenCapo(view)"
+                  />
+                </label>
+              }
+            </fieldset>
+          }
+          @if (editingView() && canEdit(view) && copySources(view).length) {
+            <div class="copy-from">
+              <label>
+                Copy from another tab
+                <select [(ngModel)]="copySourceKey">
+                  <option value="">Choose a tab</option>
+                  @for (source of copySources(view); track viewKey(source)) {
+                    <option [value]="viewKey(source)">{{ tabLabel(source) }}</option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="!copySourceKey"
+                (click)="copyFromTab(view)"
+              >
+                Copy
+              </button>
+            </div>
+          }
           @if (editingView() && canEdit(view) && isGuitarView(view)) {
             <label class="tone-field">
               Tone
-              <input
-                [(ngModel)]="view.tone"
-                maxlength="200"
-                placeholder="e.g. Clean, light chorus, bridge pickup"
-              />
+              <input [(ngModel)]="view.tone" maxlength="200" placeholder="Tone (optional)" />
             </label>
           }
           @if (editingView() && canEdit(view)) {
-            @for (section of view.sections; track section.id; let index = $index) {
-              <div class="song-section">
-                <!-- Type dropdown and the move / delete buttons on one line. -->
-                <div class="section-toolbar">
-                  <label>
-                    Type
-                    <select [(ngModel)]="section.type">
-                      @for (type of sectionTypes; track type) {
-                        <option [value]="type">{{ cap(type) }}</option>
-                      }
-                    </select>
-                  </label>
-                  <!-- Custom title box beside the dropdown, shown only for "Other" sections. -->
-                  @if (section.type === 'other') {
-                    <input
-                      type="text"
-                      [(ngModel)]="section.customTitle"
-                      maxlength="60"
-                      placeholder="Custom title"
-                      aria-label="Custom title"
-                    />
-                  }
-                  <button type="button" (click)="moveDraftSection(index, -1)">↑</button>
-                  <button type="button" (click)="moveDraftSection(index, 1)">↓</button>
-                  <button type="button" class="danger" (click)="removeDraftSection(index)">
-                    Delete
-                  </button>
-                </div>
-                <label>
-                  Music
-                  <textarea
-                    class="section-content"
-                    [(ngModel)]="section.content"
-                    rows="5"
-                    (blur)="tidyChords(view, section)"
-                  ></textarea>
-                </label>
-                @if (nonChords(view, section).length) {
-                  <p class="chord-warning">
-                    ⚠ Not chord names, so they cannot be transposed:
-                    {{ nonChords(view, section).join(', ') }}
-                  </p>
+            <!-- Sections grouped under song titles; the flat list order is what gets saved. -->
+            @for (group of draftGroups(view); track group.divider?.id ?? 'top') {
+              <div
+                class="section-group"
+                [class.named]="!!group.divider"
+                [attr.role]="group.divider ? 'group' : null"
+                [attr.aria-labelledby]="group.divider ? 'title-' + group.divider.id : null"
+              >
+                @if (group.divider; as divider) {
+                  <div class="divider-row">
+                    <div class="section-toolbar">
+                      <label>
+                        Type
+                        <select
+                          #dividerType
+                          [ngModel]="divider.type"
+                          (ngModelChange)="changeSectionType(divider, $event, dividerType)"
+                        >
+                          @for (type of typeOptions(divider); track type) {
+                            <option [value]="type">{{ typeLabel(type) }}</option>
+                          }
+                        </select>
+                      </label>
+                      <button
+                        type="button"
+                        aria-label="Move song title and its sections up"
+                        [disabled]="!canMoveDraft(view, group.dividerIndex, -1)"
+                        (click)="moveDraftSection(group.dividerIndex, -1)"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Move song title and its sections down"
+                        [disabled]="!canMoveDraft(view, group.dividerIndex, 1)"
+                        (click)="moveDraftSection(group.dividerIndex, 1)"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        class="danger"
+                        (click)="removeDraftSection(group.dividerIndex)"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                    <label>
+                      Song title
+                      <input
+                        type="text"
+                        [id]="'title-' + divider.id"
+                        [(ngModel)]="divider.customTitle"
+                        maxlength="60"
+                        required
+                        placeholder="Song title"
+                      />
+                    </label>
+                    <label>
+                      Note (optional)
+                      <input
+                        type="text"
+                        [(ngModel)]="divider.notes"
+                        maxlength="120"
+                        placeholder="Note (optional)"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      class="secondary copy-title"
+                      (click)="copyTitleToOtherTabs(view, divider)"
+                    >
+                      Copy title to other tabs
+                    </button>
+                  </div>
                 }
-                <label>
-                  Notes (optional)
-                  <textarea
-                    [(ngModel)]="section.notes"
-                    rows="2"
-                    placeholder="e.g. start after the drum fill"
-                  ></textarea>
-                </label>
+                <div class="group-items" [class.tree]="!!group.divider">
+                  @for (item of group.items; track item.section.id) {
+                    <div class="song-section tree-item">
+                      <!-- Type dropdown and the move / delete buttons on one line. -->
+                      <div class="section-toolbar">
+                        <label>
+                          Type
+                          <select
+                            #sectionType
+                            [ngModel]="item.section.type"
+                            (ngModelChange)="changeSectionType(item.section, $event, sectionType)"
+                          >
+                            @for (type of typeOptions(item.section); track type) {
+                              <option [value]="type">{{ typeLabel(type) }}</option>
+                            }
+                          </select>
+                        </label>
+                        <!-- Custom title box beside the dropdown, shown only for "Other" sections. -->
+                        @if (item.section.type === 'other') {
+                          <input
+                            type="text"
+                            [(ngModel)]="item.section.customTitle"
+                            maxlength="60"
+                            placeholder="Section title"
+                            aria-label="Custom title"
+                          />
+                        }
+                        <button
+                          type="button"
+                          aria-label="Move section up"
+                          [disabled]="!canMoveDraft(view, item.index, -1)"
+                          (click)="moveDraftSection(item.index, -1)"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Move section down"
+                          [disabled]="!canMoveDraft(view, item.index, 1)"
+                          (click)="moveDraftSection(item.index, 1)"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          class="danger"
+                          (click)="removeDraftSection(item.index)"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                      <label>
+                        Music
+                        <textarea
+                          class="section-content"
+                          [(ngModel)]="item.section.content"
+                          rows="5"
+                          (blur)="tidyChords(view, item.section)"
+                        ></textarea>
+                      </label>
+                      @if (isChordView(view) && isShapesMode(view)) {
+                        <p class="shapes-hint">
+                          These are the shapes you play with capo {{ view.writtenCapo || 0 }}
+                        </p>
+                      }
+                      @if (nonChords(view, item.section).length) {
+                        <p class="chord-warning">
+                          ⚠ Not chord names, so they cannot be transposed:
+                          {{ nonChords(view, item.section).join(', ') }}
+                        </p>
+                      }
+                      <label>
+                        Notes (optional)
+                        <textarea
+                          [(ngModel)]="item.section.notes"
+                          rows="2"
+                          placeholder="Note (optional)"
+                        ></textarea>
+                      </label>
+                    </div>
+                  }
+                </div>
               </div>
             }
             @if (!view.sections.length) {
               <p>No sections yet</p>
             }
-            <button type="button" (click)="addDraftSection()">Add section</button>
+            <div class="add-buttons">
+              <button type="button" (click)="addDraftSection()">Add section</button>
+              <button type="button" class="secondary" (click)="addDraftDivider()">
+                Add song title
+              </button>
+            </div>
           } @else {
             @if (!view.sections.length) {
               <p>No sections yet</p>
             }
-            @for (section of view.sections; track section.id) {
-              <div class="song-section">
-                <p class="section-heading">{{ sectionHeading(section) }}</p>
-                <div class="section-content">{{ viewText(view, section.id) }}</div>
-                @if (transposeAmount() && nonChords(view, section).length) {
-                  <p class="chord-warning">
-                    ⚠ Not transposed (not chord names): {{ nonChords(view, section).join(', ') }}
-                  </p>
+            @for (group of readGroups(); track group.divider?.id ?? 'top') {
+              <div
+                class="section-group"
+                [class.named]="!!group.divider"
+                [attr.role]="group.divider ? 'group' : null"
+                [attr.aria-labelledby]="group.divider ? 'read-title-' + group.divider.id : null"
+              >
+                @if (group.divider; as divider) {
+                  <div class="group-heading">
+                    <h4 class="group-title" [id]="'read-title-' + divider.id">
+                      {{ divider.customTitle }}
+                    </h4>
+                    @if (divider.notes) {
+                      <p class="group-note">{{ divider.notes }}</p>
+                    }
+                  </div>
                 }
-                @if (section.notes) {
-                  <p class="section-notes">Notes: {{ section.notes }}</p>
-                }
+                <div class="group-items" [class.tree]="!!group.divider">
+                  @for (item of group.items; track item.section.id) {
+                    <div class="song-section tree-item">
+                      <p class="section-heading">{{ sectionHeading(item.section) }}</p>
+                      <div class="section-content">{{ viewText(view, item.section.id) }}</div>
+                      @if (transposeAmount() && nonChords(view, item.section).length) {
+                        <p class="chord-warning">
+                          ⚠ Not transposed (not chord names):
+                          {{ nonChords(view, item.section).join(', ') }}
+                        </p>
+                      }
+                      @if (item.section.notes) {
+                        <p class="section-notes">Notes: {{ item.section.notes }}</p>
+                      }
+                    </div>
+                  }
+                </div>
               </div>
             }
           }
