@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, Band, Setlist, Song } from '../../../core/api';
 import { AuthService } from '../../../core/auth';
 import { TransposeWidgetComponent } from '../transpose-widget/transpose-widget';
-import { lastValueFrom, timeout } from 'rxjs';
+import { combineLatest, lastValueFrom, Subscription, timeout } from 'rxjs';
 import { capitalizeChords, findNonChords, transposeChord } from '@setlist/shared';
 import { chordTabDisplay, displayedCapo, wrapCapo } from '@setlist/shared';
 import {
@@ -22,6 +22,8 @@ import { joinKey, KEY_ROOTS, splitKey } from '../../../shared/song-fields';
 import { capitalize, formatInstrumentName, pluralize } from '@setlist/shared/text';
 import { sortPerformers, sortTabs, sortTexts } from '@setlist/shared/sort';
 import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dialog';
+import { NextSongBarComponent } from '../../../shared/next-song-bar/next-song-bar';
+import { setlistStep } from '../../../shared/setlist-order';
 
 type SongView = Song['views'][number];
 type SongSection = SongView['sections'][number];
@@ -34,6 +36,7 @@ type SongSection = SongView['sections'][number];
     RouterLink,
     TransposeWidgetComponent,
     DurationInputComponent,
+    NextSongBarComponent,
   ],
   templateUrl: './song-view.html',
   styleUrl: './song-view.css',
@@ -94,6 +97,21 @@ export class SongViewComponent implements OnInit, OnDestroy {
     return groupSections(view?.sections || []);
   });
   private messageTimer?: ReturnType<typeof setTimeout>;
+  // Follows the song id and ?setlist= in the address (the page is reused for "Next song").
+  private routeSubscription?: Subscription;
+  // The id of the song being loaded, so a slow older reply is ignored.
+  private loadingId = '';
+  // True after "Next song": scroll to the top and focus the title once the new song is shown.
+  private focusTitleAfterLoad = false;
+  // Where this song is in the setlist it was opened from, and the next song (null when not in it).
+  readonly setlistStep = computed(() => {
+    const setlist = this.contextSetlist();
+    const song = this.song();
+    if (!setlist || !song) {
+      return null;
+    }
+    return setlistStep(setlist.songs || [], song._id);
+  });
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -103,42 +121,66 @@ export class SongViewComponent implements OnInit, OnDestroy {
     private readonly confirmDialog: ConfirmDialogService,
   ) {}
 
-  // Load the song, its band, and its optional setlist context.
+  // Load the song, its band and its optional setlist context, again whenever the song id or
+  // ?setlist= in the address changes (e.g. after "Next song").
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
+    this.routeSubscription = combineLatest([
+      this.route.paramMap,
+      this.route.queryParamMap,
+    ]).subscribe(([params, query]) => {
+      this.loadSong(params.get('id'), query.get('setlist'));
+    });
+  }
+
+  // Load one song (and its band and setlist context) and reset the page for it.
+  private loadSong(id: string | null, setlistId: string | null) {
     if (!id) {
       this.showMessage('No song was selected.', 'error');
       return;
     }
+    this.loadingId = id;
+    // A new song starts in read mode with nothing previewed.
+    this.editTarget.set(null);
+    this.clearPreview();
+    this.resetCapoPreview();
+    this.message.set('');
+    this.containingSetlists.set([]);
     this.api
       .song(id)
       .pipe(timeout({ first: 8000 }))
       .subscribe({
         next: (song) => {
+          if (this.loadingId !== id) return;
           this.song.set(song);
           this.originalKey.set(song.originalKey);
           this.selectedTab.set(this.firstTabKey());
           this.api.band(song.bandId).subscribe({
-            next: (band) => this.setBand(band),
+            next: (band) => {
+              this.setBand(band);
+              // Roles are known now; pick a tab again only if the chosen one is not shown.
+              const shown = this.tabViews().some((view) => this.isSelected(view));
+              if (!shown) {
+                this.selectedTab.set(this.firstTabKey());
+              }
+            },
             error: (error) =>
               this.showMessage(error.error?.message || 'Could not load the band.', 'error'),
           });
-          const setlistId = this.route.snapshot.queryParamMap.get('setlist');
           if (setlistId)
             this.api.setlist(setlistId).subscribe({
               next: (setlist) => this.contextSetlist.set(setlist),
-              error: (error) =>
-                this.showMessage(
-                  error.error?.message || 'Could not load setlist context.',
-                  'error',
-                ),
+              // No setlist: the "Next song" bar and setlist links are simply not shown.
+              error: () => this.contextSetlist.set(undefined),
             });
-          else
+          else {
+            this.contextSetlist.set(undefined);
             this.api.songSetlists(id).subscribe({
               next: (setlists) => this.containingSetlists.set(setlists),
               error: (error) =>
                 this.showMessage(error.error?.message || 'Could not load song setlists.', 'error'),
             });
+          }
+          this.focusTitleIfAsked();
         },
         error: (error) =>
           this.showMessage(
@@ -149,6 +191,33 @@ export class SongViewComponent implements OnInit, OnDestroy {
             'error',
           ),
       });
+  }
+
+  // After "Next song": scroll to the top and move focus to the title so it is announced.
+  private focusTitleIfAsked() {
+    if (!this.focusTitleAfterLoad) return;
+    this.focusTitleAfterLoad = false;
+    // Wait one tick so the new title is on the page.
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      document.getElementById('song-title')?.focus();
+    });
+  }
+
+  // Open the previous or next song of the setlist, keeping ?setlist= so its key applies.
+  // The router runs the unsaved-changes guard first.
+  async goToSetlistSong(direction: 'previous' | 'next') {
+    const target = this.setlistStep()?.[direction];
+    const setlist = this.contextSetlist();
+    if (!target || !setlist) return;
+    this.focusTitleAfterLoad = true;
+    const moved = await this.router.navigate(['/songs', target.songId], {
+      queryParams: { setlist: setlist._id },
+    });
+    if (!moved) {
+      // Stayed on this song (e.g. "Leave" was not chosen).
+      this.focusTitleAfterLoad = false;
+    }
   }
 
   // Store band details and create an unsaved view for the member's instrument when needed.
@@ -1644,6 +1713,7 @@ export class SongViewComponent implements OnInit, OnDestroy {
   // Clear the success timer when leaving the page.
   ngOnDestroy() {
     clearTimeout(this.messageTimer);
+    this.routeSubscription?.unsubscribe();
   }
 
   // Display a page message and clear successful messages after four seconds.

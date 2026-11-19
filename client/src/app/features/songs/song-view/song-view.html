@@ -46,7 +46,7 @@
     <!-- One card: title with Edit beside it, song details, then performers. -->
     <section class="info-card">
       <div class="card-title-row">
-        <h2>{{ currentSong.title }}</h2>
+        <h2 id="song-title" tabindex="-1">{{ currentSong.title }}</h2>
         @if (!editMode() && canSave()) {
           <div class="card-title-actions">
             <button type="button" (click)="startEdit('song')">Edit</button>
@@ -679,6 +679,14 @@
       }
     </section>
   </section>
+  <!-- Opened from a setlist: a separate bar under the card to go to the previous or next song. -->
+  @if (setlistStep(); as step) {
+    <app-next-song-bar
+      [step]="step"
+      [setlistId]="contextSetlist()?._id || ''"
+      (move)="goToSetlistSong($event)"
+    />
+  }
 } @else {
   @if (message()) {
     <p [class.error]="messageType() === 'error'">{{ message() }}</p>

@@ -1,0 +1,99 @@
+/* FILE: client/src/app/shared/next-song-bar/next-song-bar.css
+   PURPOSE: Layout of the Previous / Next bar; colours and button looks come from styles.css. */
+
+/* Its own bar under the page card: same width as the card (760px), centred; the negative top
+   margin shrinks the card's 2rem bottom margin to a small 1rem gap. */
+:host {
+  display: block;
+  max-width: 760px;
+  margin: -1rem auto 2rem;
+}
+/* Three columns: the position stays centred whatever the title lengths are. */
+.setlist-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-subtle);
+  border-radius: 8px;
+}
+.part {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.part-next {
+  justify-content: flex-end;
+}
+.position {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+/* Long titles stay on one line and end in "…" (the full title is in the tooltip). */
+.caption,
+.caption-next-group {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+.caption-next-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.part-next .caption {
+  text-align: right;
+}
+button {
+  flex: 0 0 auto;
+}
+/* "Back to setlist" looks like a secondary button. */
+.back-link {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  text-decoration: none;
+}
+button:focus-visible,
+.back-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+/* Small screens: position on top, the two buttons side by side, then the two captions. */
+@media (max-width: 700px) {
+  .setlist-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'position position'
+      'previous-button next-button'
+      'previous-caption next-caption';
+  }
+  .part {
+    display: contents;
+  }
+  .position {
+    grid-area: position;
+  }
+  .nav-previous {
+    grid-area: previous-button;
+    width: 100%;
+  }
+  .nav-next {
+    grid-area: next-button;
+    width: 100%;
+  }
+  .caption-previous {
+    grid-area: previous-caption;
+  }
+  .caption-next-group {
+    grid-area: next-caption;
+    justify-content: flex-end;
+  }
+}

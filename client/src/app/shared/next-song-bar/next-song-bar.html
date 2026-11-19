@@ -1,0 +1,42 @@
+<nav class="setlist-bar" aria-label="Setlist navigation">
+  <!-- Left: Previous button and caption (the button is only disabled, never hidden). -->
+  <div class="part part-previous">
+    <button
+      type="button"
+      class="secondary nav-previous"
+      [disabled]="!step().previous"
+      [attr.aria-label]="step().previous ? 'Previous song: ' + step().previous!.title : null"
+      (click)="go('previous')"
+    >
+      ← Previous
+    </button>
+    <span
+      class="caption caption-previous"
+      [attr.title]="step().previous ? step().previous!.title : null"
+    >
+      {{ step().previous ? 'Previous: ' + step().previous!.title : 'First song' }}
+    </span>
+  </div>
+  <!-- Centre: announced politely after each move to another song. -->
+  <p class="position" aria-live="polite">{{ step().position }} of {{ step().total }}</p>
+  <!-- Right: Next caption (or "Back to setlist" on the last song) and the Next button. -->
+  <div class="part part-next">
+    <span class="caption-next-group">
+      <span class="caption" [attr.title]="step().next ? step().next!.title : null">
+        {{ step().next ? 'Next: ' + step().next!.title : 'Last song in this setlist' }}
+      </span>
+      @if (!step().next) {
+        <a class="back-link" [routerLink]="['/setlists', setlistId()]">Back to setlist</a>
+      }
+    </span>
+    <button
+      type="button"
+      class="nav-next"
+      [disabled]="!step().next"
+      [attr.aria-label]="step().next ? 'Next song: ' + step().next!.title : null"
+      (click)="go('next')"
+    >
+      Next →
+    </button>
+  </div>
+</nav>
