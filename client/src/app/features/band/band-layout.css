@@ -2,14 +2,15 @@
 /* PURPOSE: Style the band page: band name and the tab bar. */
 
 .band-title {
-  margin: 0.25rem 0 0.75rem;
+  margin: var(--space-1) 0 var(--space-4);
+  overflow-wrap: anywhere;
 }
 
 /* One line of tabs; on narrow screens it scrolls sideways instead of wrapping. */
 .band-tabs {
   display: flex;
-  gap: 0.25rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
   border-bottom: 1px solid var(--color-subtle);
   overflow-x: auto;
   white-space: nowrap;
@@ -17,9 +18,12 @@
 }
 .band-tabs a {
   flex: 0 0 auto;
-  padding: 0.55rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
   border-bottom: 3px solid transparent;
-  border-radius: 6px 6px 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--color-text-muted);
   text-decoration: none;
 }

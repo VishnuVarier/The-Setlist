@@ -7,30 +7,19 @@
   padding: 0;
 }
 .song-card {
-  margin: 0.5rem 0;
-  padding: 0.75rem 1rem;
+  margin: var(--space-2) 0;
+  padding: var(--space-3) var(--space-4);
+  min-height: var(--tap);
   border: 1px solid var(--color-subtle);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   /* Break long words/names so text never spills outside the card. */
   overflow-wrap: anywhere;
   min-width: 0;
 }
 .song-meta {
   display: block;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
-}
-
-/* Cards lift slightly when you point at them. */
-.song-card {
-  transition:
-    transform var(--motion-normal) var(--motion-ease),
-    box-shadow var(--motion-normal) var(--motion-ease),
-    background-color var(--motion-normal) var(--motion-ease);
-}
-.song-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px var(--shadow-color);
 }
 
 /* The card itself is the link: normal text colour, no underline, pointer cursor. */
@@ -47,23 +36,24 @@
   color: var(--color-text);
   text-decoration: none;
   background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
 }
 /* Setlist / song name as a heading inside the card. */
 .card-title {
-  margin: 0 0 0.35rem;
-  font-size: 1.15rem;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
   color: var(--color-text);
 }
 
 /* Search box above the cards, with the result count under it. */
 .song-search {
-  margin-top: 1rem;
+  margin-top: var(--space-4);
 }
 .song-search label {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--space-1);
 }
 .song-count {
-  margin: 0.5rem 0;
-  font-size: 0.85rem;
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }

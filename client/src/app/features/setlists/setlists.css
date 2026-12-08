@@ -1,25 +1,14 @@
 /* FILE: client/src/app/features/setlists/setlists.css */
 /* PURPOSE: Style the band's setlist list page. */
 
-/* Each setlist is a bordered card; long text wraps inside it. */
+/* Each setlist is a bordered row; long text wraps inside it. */
 .setlist-card {
-  margin: 0.5rem 0;
-  padding: 0.75rem 1rem;
+  margin: var(--space-2) 0;
+  padding: var(--space-3) var(--space-4);
+  min-height: var(--tap);
   border: 1px solid var(--color-subtle);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow-wrap: anywhere;
-}
-
-/* Cards lift slightly when you point at them. */
-.setlist-card {
-  transition:
-    transform var(--motion-normal) var(--motion-ease),
-    box-shadow var(--motion-normal) var(--motion-ease),
-    background-color var(--motion-normal) var(--motion-ease);
-}
-.setlist-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px var(--shadow-color);
 }
 
 /* The card itself is the link: normal text colour, no underline, pointer cursor. */
@@ -35,10 +24,11 @@
   color: var(--color-text);
   text-decoration: none;
   background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
 }
 /* Setlist / song name as a heading inside the card. */
 .card-title {
-  margin: 0 0 0.35rem;
-  font-size: 1.15rem;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
   color: var(--color-text);
 }
