@@ -5,11 +5,11 @@
 .duration-input {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0.7rem 0;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
 }
 .duration-input input {
-  width: 4rem;
+  width: 4.5rem;
   min-width: 0;
   text-align: center;
 }
