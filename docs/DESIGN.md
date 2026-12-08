@@ -43,6 +43,10 @@ Dark teal is the main look (dark mode); light mode uses a faint teal paper with 
 | `--color-header` / `--color-on-header` / `-soft`                               | `#042325` / `#ffffff` / `#ffffff1f` | `#021a1c` / `#e8f4f3` / `#ffffff1f` | Header bar                                                                                                   |
 | `--color-warning-*`, `--color-success-*`, `--color-error-*`, `--color-badge-*` | see `styles.css`                    | see `styles.css`                    | Invitations box, messages, role badges                                                                       |
 
+### 2.1b Background pattern
+
+`--pattern-auth` (a small squares SVG in the border colour, inline, no download) is used only behind the sign-in and set-password pages (`auth.css`). Never use it on the song page, settings or other data-heavy screens. To make it stronger or fainter, change its `fill-opacity` in the three token blocks.
+
 ### 2.2 Shadows and overlays
 
 Shadows are only used on things that float: the account menu, dialogs and the song picker. Cards and pages use a thin border instead. `--shadow-color`, `--shadow-color-strong`, `--color-backdrop`, `--color-logo`.
