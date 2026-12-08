@@ -21,6 +21,13 @@ export class SetlistsComponent implements OnInit, OnDestroy {
   bandId = '';
   message = signal('');
   messageType = signal<'success' | 'error'>('success');
+  // False until the first load finishes, so a skeleton shows instead of "No setlists".
+  loaded = signal(false);
+  // Setlists that appeared since the last load (e.g. added by a band mate), for a short entrance.
+  newIds = signal<string[]>([]);
+  // Placeholder rows drawn while loading.
+  skeletonRows = [1, 2, 3];
+  private knownIds = new Set<string>();
   private updates?: Subscription;
 
   constructor(
@@ -52,10 +59,24 @@ export class SetlistsComponent implements OnInit, OnDestroy {
   private loadSetlists() {
     if (!this.bandId) return;
     this.api.setlists(this.bandId).subscribe({
-      next: (items) => this.setlists.set(items),
-      error: (error) =>
-        this.showMessage(error.error?.message || 'Could not load setlists.', 'error'),
+      next: (items) => {
+        this.markNew(items);
+        this.setlists.set(items);
+        this.loaded.set(true);
+      },
+      error: (error) => {
+        this.loaded.set(true);
+        this.showMessage(error.error?.message || 'Could not load setlists.', 'error');
+      },
     });
+  }
+
+  // Remember which setlists are new since the last load (none on the first load).
+  private markNew(items: Setlist[]) {
+    const firstLoad = !this.loaded();
+    const added = items.map((item) => item._id).filter((id) => !this.knownIds.has(id));
+    this.newIds.set(firstLoad ? [] : added);
+    this.knownIds = new Set(items.map((item) => item._id));
   }
 
   // Show an error message on the page.

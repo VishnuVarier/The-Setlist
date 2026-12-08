@@ -11,7 +11,17 @@
       {{ message() }}
     </p>
   }
-  @if (!songs().length) {
+  @if (!loaded()) {
+    <!-- Grey placeholder rows while the songs load. -->
+    <div class="skeleton-list" role="status" aria-label="Loading songs">
+      @for (row of skeletonRows; track row) {
+        <div class="skeleton-row" aria-hidden="true">
+          <span class="skeleton-line skeleton-title"></span>
+          <span class="skeleton-line"></span>
+        </div>
+      }
+    </div>
+  } @else if (!songs().length) {
     <p>No songs found yet.</p>
   } @else {
     <div class="song-search">

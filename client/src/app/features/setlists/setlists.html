@@ -11,13 +11,27 @@
       {{ message() }}
     </p>
   }
-  @if (!setlists().length) {
+  @if (!loaded()) {
+    <!-- Grey placeholder rows while the setlists load. -->
+    <div class="skeleton-list" role="status" aria-label="Loading setlists">
+      @for (row of skeletonRows; track row) {
+        <div class="skeleton-row" aria-hidden="true">
+          <span class="skeleton-line skeleton-title"></span>
+          <span class="skeleton-line"></span>
+        </div>
+      }
+    </div>
+  } @else if (!setlists().length) {
     <p>No setlists found yet.</p>
   }
   <section class="setlist-grid">
     @for (setlist of setlists(); track setlist._id) {
       <!-- The whole card is the link; the name is a heading, not a link. -->
-      <a class="setlist-card" [routerLink]="['/setlists', setlist._id]">
+      <a
+        class="setlist-card"
+        [class.is-new]="newIds().includes(setlist._id)"
+        [routerLink]="['/setlists', setlist._id]"
+      >
         <h3 class="card-title">{{ setlist.name }}</h3>
         <p>{{ setlist.venue || 'No venue' }} · {{ dateLabel(setlist.date) }}</p>
         <p>

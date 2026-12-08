@@ -116,7 +116,7 @@
         }
         <ol>
           @for (song of current.songs ?? []; track $index) {
-            <li>
+            <li [class.is-new]="newSongIds().includes(songId(song.songId))">
               <!-- The whole card is the link; the title is a heading, not a link. -->
               <a
                 class="song-card song-card-link"

@@ -136,7 +136,7 @@
   /* Smallest comfortable touch target */
   --tap: 44px;
 
-  /* Motion: quick colour changes only */
+  /* Motion: hover/focus/press are quick colour changes only (the few animations are below) */
   --motion-fast: 80ms;
   --motion-normal: 80ms;
   --motion-ease: linear;
@@ -542,13 +542,84 @@ select:hover:not(:disabled),
 textarea:hover:not(:disabled) {
   border-color: var(--color-primary);
 }
-/* People who ask their device for less motion get no transitions at all. */
+
+/* ---------- The few animations (all visual only: nothing waits for them) ---------- */
+/* Route change: the new page fades in over 140ms (opacity only). */
+main > router-outlet + *,
+.band-page > router-outlet + * {
+  animation: route-fade 140ms linear;
+}
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Success messages start with a checkmark that scales in over 150ms. */
+.success::before {
+  content: '✓';
+  content: '✓' / '';
+  display: inline-block;
+  margin-right: var(--space-2);
+  font-weight: 700;
+  animation: check-in 150ms ease-out;
+}
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+/* A row just added to the list you are looking at: 150ms fade and a 4px rise. */
+.is-new {
+  animation: item-in 150ms ease-out;
+}
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* Loading placeholders: grey rows with a soft shimmer (1.5s loop). */
+.skeleton-row {
+  margin: var(--space-2) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-subtle);
+  border-radius: var(--radius-md);
+}
+.skeleton-line {
+  display: block;
+  height: 0.75rem;
+  width: 70%;
+  margin: var(--space-2) 0;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-subtle) 25%,
+    var(--color-accent-soft) 50%,
+    var(--color-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+.skeleton-title {
+  height: 1rem;
+  width: 45%;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+/* People who ask their device for less motion get no animations or transitions at all. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 1ms !important;
-    transition-duration: 1ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
 

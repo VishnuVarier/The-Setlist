@@ -320,7 +320,16 @@ Default instruments rows use `.default-instruments` (no bullets, max 28rem, name
 
 ## 5. Animation inventory
 
-There are no animations: no entrances, slides, lifts or fades. Hover, focus and press only change colours or opacity within 80ms (`styles.css`). Menus, dialogs and messages appear at once.
+Hover, focus and press only change colours or opacity within 80ms. The only animations, all in `styles.css` and all visual only (buttons, forms and links work at once):
+
+| Animation                    | Where                                                                                                                           | Length    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `route-fade` (opacity)       | Each new routed page, and each band tab                                                                                         | 140ms     |
+| `check-in` (scale + opacity) | The ✓ before every `.success` message                                                                                           | 150ms     |
+| `item-in` (fade + 4px rise)  | `.is-new`: a setlist that appears in the Setlists tab after a live update; songs just added with the picker on the setlist page | 150ms     |
+| `shimmer`                    | `.skeleton-row` placeholders while the Setlists and Songs tabs load                                                             | 1.5s loop |
+
+Menus and dialogs appear at once. With `prefers-reduced-motion: reduce` every animation and transition is switched off.
 
 ---
 

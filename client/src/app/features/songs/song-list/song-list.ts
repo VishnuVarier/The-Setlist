@@ -21,6 +21,10 @@ export class SongListComponent implements OnInit {
   bandId = '';
   message = signal('');
   messageType = signal<'success' | 'error'>('success');
+  // False until the first load finishes, so a skeleton shows instead of "No songs".
+  loaded = signal(false);
+  // Placeholder rows drawn while loading.
+  skeletonRows = [1, 2, 3];
   // The search text; it is kept in the page address as ?q= so refresh and Back keep it.
   query = signal('');
   // The songs that fit the search.
@@ -78,8 +82,14 @@ export class SongListComponent implements OnInit {
   private loadSongs() {
     if (!this.bandId) return;
     this.api.songs(this.bandId).subscribe({
-      next: (items) => this.songs.set(items),
-      error: (error) => this.showMessage(error.error?.message || 'Could not load songs.', 'error'),
+      next: (items) => {
+        this.songs.set(items);
+        this.loaded.set(true);
+      },
+      error: (error) => {
+        this.loaded.set(true);
+        this.showMessage(error.error?.message || 'Could not load songs.', 'error');
+      },
     });
   }
 

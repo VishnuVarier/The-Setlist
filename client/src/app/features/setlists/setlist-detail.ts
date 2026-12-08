@@ -29,6 +29,8 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
   songs = signal<Song[]>([]);
   // True while the "Add songs" dialog is open.
   pickerOpen = signal(false);
+  // Song ids just added with the picker, for a short entrance on those rows only.
+  newSongIds = signal<string[]>([]);
   // Ids of the songs saved in this setlist.
   savedSongIds = computed(() => {
     return (this.setlist()?.songs ?? []).map((song) => this.songId(song.songId));
@@ -223,6 +225,7 @@ export class SetlistDetailComponent implements OnInit, OnDestroy {
 
   // The picker saved songs: show the new setlist, keep the draft in step, and say what happened.
   songsAdded(result: AddSongsResult) {
+    this.newSongIds.set(result.added);
     this.setlist.set(result.setlist);
     // Add to the draft too, or pressing Save would take the new songs out again.
     for (const songId of result.added) {
