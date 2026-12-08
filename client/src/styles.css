@@ -49,6 +49,15 @@
   src: url('./assets/fonts/fraunces-latin-600-normal.woff2') format('woff2');
 }
 
+/* Limelight: the "The Setlist" wordmark only (class .wordmark). */
+@font-face {
+  font-family: 'Limelight';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/limelight-latin-400-normal.woff2') format('woff2');
+}
+
 /* ---------- Design tokens: light theme (default) ---------- */
 :root {
   /* Page and surfaces: true neutral greys with near-black text */
@@ -118,6 +127,7 @@
   --font-sans:
     'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-wordmark: 'Limelight', Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* Type sizes (rem, so the Small / Medium / Large text setting scales them) */
@@ -706,6 +716,13 @@ main > router-outlet + *,
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+/* The "The Setlist" wordmark (header and sign-in page): Limelight, one shared style everywhere. */
+.wordmark {
+  font-family: var(--font-wordmark);
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- Song page notation tabs (kept here to keep song-view.css under its 4kB budget) ---------- */

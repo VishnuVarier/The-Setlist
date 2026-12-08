@@ -14,8 +14,6 @@
 .site-title {
   margin: 0;
   font-size: var(--text-xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 /* Site title links to the band list without looking like a link. */
 .site-title a {

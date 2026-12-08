@@ -19,7 +19,7 @@ This guide lists every stylesheet in the app, what each class styles on screen, 
 - **Colours:** change them only in the token blocks. Component files use `var(--token-name)` and never raw hex codes.
 - **Dark mode:** comes from the `[data-theme='dark']` block and the `prefers-color-scheme: dark` block. Both list the same tokens with dark values, so **keep the two blocks identical** when you edit dark colours.
 - **Text size:** the Settings page sets the root font size to 14px (Small), 16px (Medium) or 18px (Large). Anything sized in `rem` scales with it, so prefer `rem` over `px` for text and spacing.
-- **Fonts:** bundled in `client/src/assets/fonts/` (OFL licences beside them) and loaded by `@font-face` in `styles.css`: Manrope 400–700 (`--font-sans`) for all text and controls, Fraunces 500/600 (`--font-display`, class `.display-title`) only for the sign-in wordmark, the "Bands" title, the band name on the band page and the setlist name on the setlist page. Chord sheets use the system monospace (`--font-mono`). Never load fonts, icons or animation libraries from a CDN.
+- **Fonts:** bundled in `client/src/assets/fonts/` (OFL licences beside them) and loaded by `@font-face` in `styles.css`: Manrope 400–700 (`--font-sans`) for all text and controls; Fraunces 500/600 (`--font-display`, class `.display-title`) only for the "Bands" title, the band name on the band page and the setlist name on the setlist page; Limelight 400 (`--font-wordmark`, class `.wordmark`) only for the "The Setlist" wordmark in the header and on the sign-in page. Chord sheets use the system monospace (`--font-mono`). Never load fonts, icons or animation libraries from a CDN.
 - **Specificity:** component styles beat global styles for the same selector, because Angular adds a hidden attribute to each one. The global hover rules use `button:hover:not(:disabled)` so they still apply on top of component colours.
 
 ---
@@ -53,14 +53,14 @@ Shadows are only used on things that float: the account menu, dialogs and the so
 
 ### 2.3 Scales
 
-| Tokens                                              | Values                              | Use                                                                 |
-| --------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
-| `--font-sans`, `--font-display`, `--font-mono`      | Manrope, Fraunces, system monospace | All text / page titles only / chord sheets                          |
-| `--text-sm` … `--text-2xl`                          | 0.875, 1, 1.125, 1.375, 1.75rem     | Meta text … page titles (h2)                                        |
-| `--space-1` … `--space-6`                           | 0.25, 0.5, 0.75, 1, 1.5, 2rem       | All margins, padding and gaps                                       |
-| `--radius-sm` / `-md` / `-lg`                       | 8 / 10 / 14px                       | Buttons and inputs / inner boxes and list rows / page card, dialogs |
-| `--tap`                                             | 44px                                | Minimum height (and width for icon buttons) of every control        |
-| `--motion-fast`, `--motion-normal`, `--motion-ease` | 80ms, 80ms, linear                  | Colour, border and opacity changes only                             |
+| Tokens                                                            | Values                                         | Use                                                                 |
+| ----------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
+| `--font-sans`, `--font-display`, `--font-wordmark`, `--font-mono` | Manrope, Fraunces, Limelight, system monospace | All text / page titles only / the wordmark only / chord sheets      |
+| `--text-sm` … `--text-2xl`                                        | 0.875, 1, 1.125, 1.375, 1.75rem                | Meta text … page titles (h2)                                        |
+| `--space-1` … `--space-6`                                         | 0.25, 0.5, 0.75, 1, 1.5, 2rem                  | All margins, padding and gaps                                       |
+| `--radius-sm` / `-md` / `-lg`                                     | 8 / 10 / 14px                                  | Buttons and inputs / inner boxes and list rows / page card, dialogs |
+| `--tap`                                                           | 44px                                           | Minimum height (and width for icon buttons) of every control        |
+| `--motion-fast`, `--motion-normal`, `--motion-ease`               | 80ms, 80ms, linear                             | Colour, border and opacity changes only                             |
 
 Users whose device asks for reduced motion (`prefers-reduced-motion: reduce`) get near-instant transitions automatically.
 
