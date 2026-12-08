@@ -1,54 +1,64 @@
 /* FILE: client/src/app/features/auth/auth.css */
-/* PURPOSE: Style the sign-in / register page: a logo card above a centered form card. */
+/* PURPOSE: Style the sign-in and set-password pages: the app name above one centred form card.
+   System fonts only, and only quick colour changes on hover/focus (no sliding or lifting). */
 
-/* Center everything on the screen, with a 16px gutter on phones. */
+/* Centre everything on the screen, with a 16px gutter on phones. */
 .auth-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
-  padding: 2rem 0;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4);
 }
 
-/* Placeholder logo: the app name in the header's dark blue with a soft shadow. */
+/* The app name as a plain wordmark (no box, no shadow). */
 .logo-card {
-  width: 100%;
-  max-width: 400px;
-  padding: 1.25rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   text-align: center;
-  font-size: 2rem;
-  font-weight: bold;
   color: var(--color-logo);
-  text-shadow: 0 3px 6px var(--logo-shadow-color);
-  background: var(--color-surface);
-  border-radius: 12px;
-  box-shadow: 0 4px 18px var(--shadow-color);
 }
 
-/* The white form card. */
+/* The form card: a thin border, no shadow. */
 .auth-card {
   width: 100%;
   max-width: 400px;
-  padding: 1.5rem;
+  padding: var(--space-6) var(--space-5);
   background: var(--color-surface);
-  border-radius: 12px;
-  box-shadow: 0 4px 18px var(--shadow-color);
+  border: 1px solid var(--color-subtle);
+  border-radius: var(--radius-lg);
 }
-
 .auth-card h2 {
-  margin-top: 0;
+  margin: 0 0 var(--space-4);
 }
 
 /* The submit button fills the card width. */
 .auth-card .auth-submit {
   justify-self: stretch;
   width: 100%;
+  margin-top: var(--space-2);
 }
 
 /* Small grey note under the form. */
 .auth-card .muted {
+  margin: var(--space-4) 0 var(--space-2);
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+}
+
+/* Messages sit under the form with a little space above. */
+.auth-card .success,
+.auth-card .error {
+  margin: var(--space-4) 0 0;
+}
+
+/* Phones: the card fills the width with smaller inner padding. */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: var(--space-5) var(--space-4);
+  }
 }
