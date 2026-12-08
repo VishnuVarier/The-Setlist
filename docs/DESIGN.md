@@ -19,7 +19,7 @@ This guide lists every stylesheet in the app, what each class styles on screen, 
 - **Colours:** change them only in the token blocks. Component files use `var(--token-name)` and never raw hex codes.
 - **Dark mode:** comes from the `[data-theme='dark']` block and the `prefers-color-scheme: dark` block. Both list the same tokens with dark values, so **keep the two blocks identical** when you edit dark colours.
 - **Text size:** the Settings page sets the root font size to 14px (Small), 16px (Medium) or 18px (Large). Anything sized in `rem` scales with it, so prefer `rem` over `px` for text and spacing.
-- **Fonts:** the font is `Arial, sans-serif`, set on `body` in `styles.css`. To use a web font, load it in `client/src/index.html` with a Google Fonts `<link>`, then change `body { font-family }`.
+- **Fonts:** system fonts only (`--font-sans` for text, `--font-mono` for chord sheets). Never load fonts, icons or animation libraries from a CDN: the app must work on a slow or dropped connection.
 - **Specificity:** component styles beat global styles for the same selector, because Angular adds a hidden attribute to each one. The global hover rules use `button:hover:not(:disabled)` so they still apply on top of component colours.
 
 ---
@@ -28,65 +28,38 @@ This guide lists every stylesheet in the app, what each class styles on screen, 
 
 ### 2.1 Colours
 
-| Token                              | Light                 | Dark                  | Used for                                                                            |
-| ---------------------------------- | --------------------- | --------------------- | ----------------------------------------------------------------------------------- |
-| `--color-bg`                       | `#f4f7fb`             | `#0f172a`             | Page background behind the cards.                                                   |
-| `--color-surface`                  | `#ffffff`             | `#1e293b`             | Cards, dialogs, menus, input backgrounds.                                           |
-| `--color-text`                     | `#1f2937`             | `#e2e8f0`             | Main text.                                                                          |
-| `--color-text-muted`               | `#64748b`             | `#94a3b8`             | Secondary text: song meta line, hints, notes, "Signed in as".                       |
-| `--color-subtle`                   | `#e2e8f0`             | `#334155`             | Light borders, secondary (grey) buttons, menu hover, dividers.                      |
-| `--color-border-strong`            | `#cbd5e1`             | `#475569`             | Input borders, inactive instrument tabs, photo placeholder, secondary-button hover. |
-| `--color-primary`                  | `#2563eb`             | `#3b82f6`             | Main buttons, `.button-link`, the active instrument tab and settings tab.           |
-| `--color-primary-hover`            | `#1d4ed8`             | `#2563eb`             | Hover colour of primary buttons.                                                    |
-| `--color-on-primary`               | `#ffffff`             | `#ffffff`             | Text on primary and danger buttons.                                                 |
-| `--color-link`                     | `#1d4ed8`             | `#93c5fd`             | Text links (song titles, "← Songs").                                                |
-| `--color-link-hover`               | `#1e3a8a`             | `#bfdbfe`             | Link hover.                                                                         |
-| `--color-danger`                   | `#dc2626`             | `#ef4444`             | Delete / Remove buttons.                                                            |
-| `--color-danger-hover`             | `#b91c1c`             | `#dc2626`             | Hover colour of danger buttons.                                                     |
-| `--color-accent-soft`              | `#eff6ff`             | `#172a46`             | Band card background, song-title boxes in lists.                                    |
-| `--color-accent-soft-hover`        | `#dbeafe`             | `#1e3a5f`             | Band card / title box hover, "Member" role badge background.                        |
-| `--color-accent-border`            | `#bfdbfe`             | `#1e40af`             | Band card border, keyboard focus ring.                                              |
-| `--color-header`                   | `#172554`             | `#020617`             | Header bar background.                                                              |
-| `--color-on-header`                | `#ffffff`             | `#f8fafc`             | Header text and links.                                                              |
-| `--color-on-header-soft`           | `#ffffff22`           | `#ffffff1f`           | Active / hovered header link, account-menu button background.                       |
-| `--color-warning-bg`               | `#fffbeb`             | `#2a1d05`             | Invitations box background.                                                         |
-| `--color-warning-border`           | `#fde68a`             | `#a16207`             | Invitations box border.                                                             |
-| `--color-warning-text`             | `#b45309`             | `#fbbf24`             | Chord warning ("Not chord names…").                                                 |
-| `--color-success-bg` / `-text`     | `#dcfce7` / `#166534` | `#052e16` / `#86efac` | Green success messages (`.success`).                                                |
-| `--color-error-bg` / `-text`       | `#fee2e2` / `#991b1b` | `#450a0a` / `#fca5a5` | Red error messages (`.error`).                                                      |
-| `--color-badge-admin-bg` / `-text` | `#fef3c7` / `#92400e` | `#422006` / `#fcd34d` | "Admin" role badge.                                                                 |
-| `--color-badge-member-text`        | `#1e40af`             | `#93c5fd`             | "Member" role badge text.                                                           |
+One accent ("stage teal"), cool neutral greys, red for danger and amber for warnings. Light / dark values:
+
+| Token                                                                          | Light                               | Dark                                | Used for                                          |
+| ------------------------------------------------------------------------------ | ----------------------------------- | ----------------------------------- | ------------------------------------------------- |
+| `--color-bg` / `--color-surface`                                               | `#f5f6f7` / `#ffffff`               | `#11161c` / `#1a2129`               | Page background / cards, dialogs, inputs          |
+| `--color-text` / `--color-text-muted`                                          | `#18212b` / `#56616d`               | `#e6e9ed` / `#9aa5b1`               | Main text / meta lines, hints, notes              |
+| `--color-subtle` / `--color-border-strong`                                     | `#e6e9ed` / `#c9ced5`               | `#2a333d` / `#3d4752`               | Light borders and hovers / input and card borders |
+| `--color-primary` / `-hover` / `--color-on-primary`                            | `#0b6b67` / `#08524f` / `#ffffff`   | `#4cc2b9` / `#6fd3cb` / `#0b1f1e`   | Buttons, active tabs, focus ring / text on them   |
+| `--color-link` / `-hover`                                                      | `#0b6b67` / `#08524f`               | `#6fd3cb` / `#9be3dd`               | Text links                                        |
+| `--color-danger` / `-hover`                                                    | `#c62828` / `#a51f1f`               | `#ef5350` / `#f26f6c`               | Delete / Remove                                   |
+| `--color-accent-soft` / `-hover` / `--color-accent-border`                     | `#e8f3f2` / `#d5eae8` / `#a8d3cf`   | `#15302f` / `#1b3d3b` / `#2a6b66`   | Hovered rows and cards, selected settings section |
+| `--color-header` / `--color-on-header` / `-soft`                               | `#18212b` / `#ffffff` / `#ffffff1f` | `#0b0f13` / `#f1f3f5` / `#ffffff1f` | Header bar                                        |
+| `--color-warning-*`, `--color-success-*`, `--color-error-*`, `--color-badge-*` | see `styles.css`                    | see `styles.css`                    | Invitations box, messages, role badges            |
 
 ### 2.2 Shadows and overlays
 
-| Token                   | Light       | Dark        | Used for                                                     |
-| ----------------------- | ----------- | ----------- | ------------------------------------------------------------ |
-| `--shadow-color`        | `#0f172a14` | `#00000066` | Card shadows (`0 4px 18px`), card hover lift (`0 6px 16px`). |
-| `--shadow-color-strong` | `#0f172a33` | `#00000099` | Account menu panel, button hover shadow.                     |
-| `--color-backdrop`      | `#0f172a80` | `#000000b3` | Dark see-through layer behind dialogs.                       |
-| `--logo-shadow-color`   | `#17255440` | `#00000080` | Text shadow on the sign-in logo.                             |
-| `--color-logo`          | `#172554`   | `#bfdbfe`   | Sign-in logo text.                                           |
+Shadows are only used on things that float: the account menu, dialogs and the song picker. Cards and pages use a thin border instead. `--shadow-color`, `--shadow-color-strong`, `--color-backdrop`, `--color-logo`.
 
-### 2.3 Motion
+### 2.3 Scales
 
-| Token             | Value                            | Used for                                                                |
-| ----------------- | -------------------------------- | ----------------------------------------------------------------------- |
-| `--motion-fast`   | `120ms`                          | Button press / lift (`transform`).                                      |
-| `--motion-normal` | `200ms`                          | Colour, border and shadow changes, fade-ins, menu and dialog entrances. |
-| `--motion-ease`   | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Easing for all of the above.                                            |
+| Tokens                                              | Values                                  | Use                                                                 |
+| --------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- |
+| `--font-sans`, `--font-mono`                        | system UI stack, system monospace stack | All text / chord sheets                                             |
+| `--text-sm` … `--text-2xl`                          | 0.875, 1, 1.125, 1.375, 1.75rem         | Meta text … page titles (h2)                                        |
+| `--space-1` … `--space-6`                           | 0.25, 0.5, 0.75, 1, 1.5, 2rem           | All margins, padding and gaps                                       |
+| `--radius-sm` / `-md` / `-lg`                       | 8 / 10 / 14px                           | Buttons and inputs / inner boxes and list rows / page card, dialogs |
+| `--tap`                                             | 44px                                    | Minimum height (and width for icon buttons) of every control        |
+| `--motion-fast`, `--motion-normal`, `--motion-ease` | 80ms, 80ms, linear                      | Colour, border and opacity changes only                             |
 
 Users whose device asks for reduced motion (`prefers-reduced-motion: reduce`) get near-instant transitions automatically.
 
-### 2.4 Values that are not tokens yet
-
-These are hard-coded in each file. If you want to change them everywhere, turning them into tokens is a good first step.
-
-| What          | Current values                                                                                                                                                                                   | Where                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Corner radius | 5px (inputs, messages), 6px (buttons, links, tabs), 7px (band photo), 8px (list cards, menus, fieldsets), 10px (band cards, invitations), 12px (page card, dialog, sign-in cards), 999px (pills) | All files                                                                                  |
-| Font sizes    | 1.35rem (header title), 2rem (sign-in logo), 3rem (♪ placeholder), 0.85rem (meta / hints / notes / warnings), 0.8rem (role badge)                                                                | `app.css`, `auth.css`, `bands.css`, `song-view.css`, `song-list.css`, `setlist-detail.css` |
-| Page widths   | 760px (`.page-card`), 900px (Settings), 400px (sign-in cards), 420px (Account forms)                                                                                                             | `styles.css`, `settings.css`, `auth.css`, `account.css`                                    |
-| Breakpoints   | 600px (header and Settings switch to the phone layout), 420px (band grid tweak)                                                                                                                  | `app.css`, `settings.css`, `bands.css`                                                     |
+Breakpoints: 768px (tablet: smaller page padding, Settings stacks) and 480px (phone: single column, form buttons fill the row).
 
 ---
 
@@ -108,7 +81,7 @@ These are hard-coded in each file. If you want to change them everywhere, turnin
 | `.page-card`                   | The white centred card on most pages: max 760px, padding 1.5rem, radius 12px, shadow                                                                           |                                                                                                                                  |
 | `.page-card ul` / `li`         | No bullets, 0.55rem spacing                                                                                                                                    |                                                                                                                                  |
 | `.page-card li > a`            | Song titles in lists: full-width soft-blue box with a border                                                                                                   | Hover darkens the box.                                                                                                           |
-| `.success` / `.error`          | Green / red message boxes, fade in when shown                                                                                                                  |                                                                                                                                  |
+| `.success` / `.error`          | Green / red message boxes, shown at once                                                                                                                       |                                                                                                                                  |
 | `.button-link`                 | A link that looks like a primary button ("Add song", "Add setlist")                                                                                            |                                                                                                                                  |
 | `.field-row`                   | A row of fields that wraps on small screens (each at least 140px)                                                                                              | Key + Major/minor; Tempo + Time signature + Duration.                                                                            |
 | `.duration-field`              | Wrapper that gives the duration input a place in a `.field-row`                                                                                                | Add song page.                                                                                                                   |
@@ -119,13 +92,12 @@ These are hard-coded in each file. If you want to change them everywhere, turnin
 | `.search-box`, `.search-clear` | Search box with a × clear button inside its right edge (song picker, band Songs tab)                                                                           | Clear button is absolutely positioned, transparent, subtle background on hover.                                                  |
 | `input[type='number']`         | Any number input                                                                                                                                               | Spinner arrows hidden in every browser.                                                                                          |
 | `.form-actions`                | A wrapping row of buttons with a 0.5rem gap                                                                                                                    | Save / Cancel / Delete rows.                                                                                                     |
-| `@keyframes fade-in`           | Fade in plus 4px slide down                                                                                                                                    | Used by messages, song sections and the band edit panel.                                                                         |
 
 **Global interaction animations**, applied to every `button`, `.button-link`, `a`, `input`, `select` and `textarea`:
 
-- **Hover:** buttons lift 1px and gain a small shadow. Fields get a primary-coloured border.
-- **Press:** buttons scale to 97%.
-- **Keyboard focus:** a 3px ring in `--color-accent-border`.
+- **Hover:** buttons get a darker colour (no movement). Fields get a teal border.
+- **Press:** buttons dim slightly (opacity).
+- **Keyboard focus:** a solid 2px teal outline, 2px away from the control.
 
 ---
 
@@ -166,7 +138,7 @@ The header is hidden on the sign-in page.
 | `.band-card`                           | One band; clicking it opens the band on its Setlists tab           | Soft-blue background and border, radius 10px, padding 1rem, pointer cursor, centred text; band name 1.35rem. Lifts on hover. |
 | `.band-card img`, `.photo-placeholder` | Band photo or ♪ placeholder                                        | Square, max 220px, radius 7px. The placeholder uses `--color-border-strong` and a 3rem ♪.                                    |
 | `.card-members`                        | List of member names, centred under the band name                  | No indent.                                                                                                                   |
-| `.new-band`, `.band-edit-panel`        | "New band" card shown by "Add band" (name, photo, Create / Cancel) | Spans the full grid row, no hover lift; the inner panel has a top divider and fades in.                                      |
+| `.new-band`, `.band-edit-panel`        | "New band" card shown by "Add band" (name, photo, Create / Cancel) | Spans the full grid row, no hover change; the inner panel has a top divider.                                                 |
 
 Band editing (members, invitations, name, photo, instruments, delete) has moved to the band page tabs (4.14–4.16).
 
@@ -238,7 +210,7 @@ Key and Tempo / Time signature / Duration use the global `.field-row`. Tempo is 
 | `.instrument-view`                            | The open tab's panel (no "Instrument — Type" heading)                                                                 | 1rem padding, border on three sides, rounded bottom corners.                                                                                                        |
 | `.tab-panel-top`                              | Top row inside the tab: capo on the left, Edit view / Save / Cancel on the right                                      | Wrapping flex row, space-between, 1rem bottom margin.                                                                                                               |
 | `.capo-note`, `.capo-field`, `.tone-field`    | Guitar views: "Capo: 5 · Tone: Clean" / "No Capo"; in Edit view a Capo number box (0–11) and a Tone text box below it | Note bold; capo label and box side by side (box 5rem); tone box full width.                                                                                         |
-| `.song-section`                               | One section (heading, music, notes)                                                                                   | 1.5em bottom margin, fades in.                                                                                                                                      |
+| `.song-section`                               | One section (heading, music, notes)                                                                                   | 1.5em bottom margin.                                                                                                                                                |
 | `.section-heading`                            | "Verse:"                                                                                                              | Bold, no margin.                                                                                                                                                    |
 | `.section-content`                            | The music text                                                                                                        | `white-space: pre-wrap` keeps line breaks.                                                                                                                          |
 | `.chords .section-content`                    | Any guitar, keyboard, piano or bass view (e.g. "Rhythm Guitar")                                                       | Monospace, so chords line up.                                                                                                                                       |
@@ -266,7 +238,7 @@ The transpose control (`transpose-widget.css`) currently has no styles of its ow
 
 | Class                            | Element                   | Key styles                                                                             |
 | -------------------------------- | ------------------------- | -------------------------------------------------------------------------------------- |
-| `.backdrop`                      | Full-screen dark layer    | `--color-backdrop`, fades in.                                                          |
+| `.backdrop`                      | Full-screen dark layer    | `--color-backdrop`, shown at once.                                                     |
 | `.dialog`                        | The box                   | Surface, radius 12px, padding 1.5rem, `min(420px, 90vw)` wide, grows in (`dialog-in`). |
 | `.dialog label`, `.dialog input` | "Type X to confirm" field | Block, full width.                                                                     |
 | `.actions`                       | Cancel / Confirm row      | Right-aligned flex, 0.5rem gap.                                                        |
@@ -343,25 +315,17 @@ Default instruments rows use `.default-instruments` (no bullets, max 28rem, name
 
 ## 5. Animation inventory
 
-| Animation                                                     | Where                                                     | Defined in           |
-| ------------------------------------------------------------- | --------------------------------------------------------- | -------------------- |
-| Button lift, press and shadow; field hover border; focus ring | Every button, link and field                              | `styles.css`         |
-| `fade-in`                                                     | `.success`, `.error`, `.song-section`, `.band-edit-panel` | `styles.css`         |
-| Card lift on hover                                            | `.band-card`, `.setlist-card`, `.song-card` (both lists)  | Each page's CSS      |
-| `menu-in` (slide down)                                        | Account dropdown                                          | `app.css`            |
-| `backdrop-in`, `dialog-in`                                    | Confirm dialog                                            | `confirm-dialog.css` |
-
-To speed up or slow down everything at once, change `--motion-fast` and `--motion-normal`.
+There are no animations: no entrances, slides, lifts or fades. Hover, focus and press only change colours or opacity within 80ms (`styles.css`). Menus, dialogs and messages appear at once.
 
 ---
 
 ## 6. Responsive behaviour
 
-- **Gutter:** the page area has 1rem side padding, so cards never touch the screen edge.
-- **Below 600px:** the header puts its links on a second row, and Settings stacks the side panel above the content.
-- **Wrapping rows:** card title rows (heading + buttons), field rows, button rows, invite fields and member rows wrap automatically.
-- **Band grid:** cards are at least 220px, so phones show one per row.
-- **Sign-in cards:** they shrink with the screen up to a maximum of 400px.
+- **Gutter:** the page area has side padding, so cards never touch the screen edge.
+- **768px and below:** the page card and info boxes use less padding; Settings stacks its side panel above the content.
+- **480px and below:** one column, form buttons share and fill their row, fields fill the width, the song picker is full screen below 700px.
+- **Touch:** every button, tab, link row, dropdown and capo +/- button is at least 44px tall (`--tap`).
+- **Wrapping rows:** card title rows, field rows, button rows, invite fields and member rows wrap automatically; the member list becomes two lines per member on phones.
 
 ---
 
