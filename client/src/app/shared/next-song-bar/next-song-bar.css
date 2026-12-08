@@ -28,10 +28,12 @@
 .part-next {
   justify-content: flex-end;
 }
+/* "3 of 12": the song being played now, marked in the coral second accent. */
 .position {
   margin: 0;
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--color-secondary-text);
+  font-weight: 700;
 }
 /* Long titles stay on one line and end in "…" (the full title is in the tooltip). */
 .caption,
@@ -49,6 +51,17 @@
 }
 .part-next .caption {
   text-align: right;
+}
+/* "Next up": a small coral dot before the Next caption. */
+.part-next .caption::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-secondary);
+  vertical-align: middle;
 }
 button {
   flex: 0 0 auto;

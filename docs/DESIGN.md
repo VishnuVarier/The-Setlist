@@ -28,19 +28,20 @@ This guide lists every stylesheet in the app, what each class styles on screen, 
 
 ### 2.1 Colours
 
-One accent ("stage teal"), cool neutral greys, red for danger and amber for warnings. Light / dark values:
+Dark teal is the main look (dark mode); light mode uses a faint teal paper with the same accent hue. One main accent (teal), one second accent (coral, used sparingly), red for danger and amber for warnings. Light / dark values:
 
-| Token                                                                          | Light                               | Dark                                | Used for                                          |
-| ------------------------------------------------------------------------------ | ----------------------------------- | ----------------------------------- | ------------------------------------------------- |
-| `--color-bg` / `--color-surface`                                               | `#f5f6f7` / `#ffffff`               | `#11161c` / `#1a2129`               | Page background / cards, dialogs, inputs          |
-| `--color-text` / `--color-text-muted`                                          | `#18212b` / `#56616d`               | `#e6e9ed` / `#9aa5b1`               | Main text / meta lines, hints, notes              |
-| `--color-subtle` / `--color-border-strong`                                     | `#e6e9ed` / `#c9ced5`               | `#2a333d` / `#3d4752`               | Light borders and hovers / input and card borders |
-| `--color-primary` / `-hover` / `--color-on-primary`                            | `#0b6b67` / `#08524f` / `#ffffff`   | `#4cc2b9` / `#6fd3cb` / `#0b1f1e`   | Buttons, active tabs, focus ring / text on them   |
-| `--color-link` / `-hover`                                                      | `#0b6b67` / `#08524f`               | `#6fd3cb` / `#9be3dd`               | Text links                                        |
-| `--color-danger` / `-hover`                                                    | `#c62828` / `#a51f1f`               | `#ef5350` / `#f26f6c`               | Delete / Remove                                   |
-| `--color-accent-soft` / `-hover` / `--color-accent-border`                     | `#e8f3f2` / `#d5eae8` / `#a8d3cf`   | `#15302f` / `#1b3d3b` / `#2a6b66`   | Hovered rows and cards, selected settings section |
-| `--color-header` / `--color-on-header` / `-soft`                               | `#18212b` / `#ffffff` / `#ffffff1f` | `#0b0f13` / `#f1f3f5` / `#ffffff1f` | Header bar                                        |
-| `--color-warning-*`, `--color-success-*`, `--color-error-*`, `--color-badge-*` | see `styles.css`                    | see `styles.css`                    | Invitations box, messages, role badges            |
+| Token                                                                          | Light                               | Dark                                | Used for                                                                                                     |
+| ------------------------------------------------------------------------------ | ----------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `--color-bg` / `--color-surface`                                               | `#f3faf9` / `#ffffff`               | `#042325` / `#0a3335`               | Page background / cards, dialogs, inputs                                                                     |
+| `--color-text` / `--color-text-muted`                                          | `#18212b` / `#56616d`               | `#e8f4f3` / `#8fa8a7`               | Main text / meta lines, hints, notes                                                                         |
+| `--color-subtle` / `--color-border-strong`                                     | `#e0eceb` / `#bfd3d1`               | `#174548` / `#2b6265`               | Light borders and hovers / input and card borders                                                            |
+| `--color-primary` / `-hover` / `--color-on-primary`                            | `#0f766e` / `#115e59` / `#ffffff`   | `#2dd4bf` / `#5eead4` / `#042325`   | Buttons, active tabs, focus ring / text on them                                                              |
+| `--color-link` / `-hover`                                                      | `#0f766e` / `#115e59`               | `#2dd4bf` / `#5eead4`               | Text links                                                                                                   |
+| `--color-secondary` / `--color-secondary-text`                                 | `#e5593a` / `#b93d1f`               | `#ff7a59` / `#ff7a59`               | Coral, sparingly: "now playing" position and "next up" dot in the Previous / Next bar. Never on role badges. |
+| `--color-danger` / `-hover`                                                    | `#c62828` / `#a51f1f`               | `#ef5350` / `#f26f6c`               | Delete / Remove                                                                                              |
+| `--color-accent-soft` / `-hover` / `--color-accent-border`                     | `#e6f7f5` / `#ccf0eb` / `#99e0d6`   | `#0d3f40` / `#124d4d` / `#1f7a70`   | Hovered rows and cards, selected settings section                                                            |
+| `--color-header` / `--color-on-header` / `-soft`                               | `#042325` / `#ffffff` / `#ffffff1f` | `#021a1c` / `#e8f4f3` / `#ffffff1f` | Header bar                                                                                                   |
+| `--color-warning-*`, `--color-success-*`, `--color-error-*`, `--color-badge-*` | see `styles.css`                    | see `styles.css`                    | Invitations box, messages, role badges                                                                       |
 
 ### 2.2 Shadows and overlays
 

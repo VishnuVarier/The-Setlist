@@ -51,30 +51,35 @@
 
 /* ---------- Design tokens: light theme (default) ---------- */
 :root {
-  /* Page and surfaces: cool paper greys with dark ink text */
-  --color-bg: #f5f6f7;
+  /* Page and surfaces: a faint teal-tinted paper with dark ink text */
+  --color-bg: #f3faf9;
   --color-surface: #ffffff;
   --color-text: #18212b;
   --color-text-muted: #56616d;
-  --color-subtle: #e6e9ed;
-  --color-border-strong: #c9ced5;
+  --color-subtle: #e0eceb;
+  --color-border-strong: #bfd3d1;
 
-  /* The one accent ("stage teal") for actions and links */
-  --color-primary: #0b6b67;
-  --color-primary-hover: #08524f;
+  /* The main accent (teal) for actions and links */
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
   --color-on-primary: #ffffff;
-  --color-link: #0b6b67;
-  --color-link-hover: #08524f;
+  --color-link: #0f766e;
+  --color-link-hover: #115e59;
   --color-danger: #c62828;
   --color-danger-hover: #a51f1f;
 
+  /* The second accent (coral), used sparingly: the "now playing / next up" marks in the
+     Previous / Next bar only. Text in coral uses --color-secondary-text. */
+  --color-secondary: #e5593a;
+  --color-secondary-text: #b93d1f;
+
   /* Soft tint of the accent, for hovered rows and selected items */
-  --color-accent-soft: #e8f3f2;
-  --color-accent-soft-hover: #d5eae8;
-  --color-accent-border: #a8d3cf;
+  --color-accent-soft: #e6f7f5;
+  --color-accent-soft-hover: #ccf0eb;
+  --color-accent-border: #99e0d6;
 
   /* Header */
-  --color-header: #18212b;
+  --color-header: #042325;
   --color-on-header: #ffffff;
   --color-on-header-soft: #ffffff1f;
 
@@ -91,12 +96,12 @@
   --color-badge-member-text: #0b6b67;
 
   /* Shadows (menus and dialogs only) and overlays */
-  --shadow-color: #18212b14;
-  --shadow-color-strong: #18212b2e;
-  --color-backdrop: #18212b99;
-  --logo-shadow-color: #18212b40;
+  --shadow-color: #04232514;
+  --shadow-color-strong: #0423252e;
+  --color-backdrop: #04232599;
+  --logo-shadow-color: #04232540;
   /* Sign-in wordmark colour */
-  --color-logo: #18212b;
+  --color-logo: #042325;
 
   /* Fonts: bundled Manrope for text and controls, bundled Fraunces for page titles only;
      system fonts are the fallback while they load. Chord sheets keep the system monospace. */
@@ -139,24 +144,26 @@
    Keep this block and the [data-theme='dark'] block below identical. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #11161c;
-    --color-surface: #1a2129;
-    --color-text: #e6e9ed;
-    --color-text-muted: #9aa5b1;
-    --color-subtle: #2a333d;
-    --color-border-strong: #3d4752;
-    --color-primary: #4cc2b9;
-    --color-primary-hover: #6fd3cb;
-    --color-on-primary: #0b1f1e;
-    --color-link: #6fd3cb;
-    --color-link-hover: #9be3dd;
+    --color-bg: #042325;
+    --color-surface: #0a3335;
+    --color-text: #e8f4f3;
+    --color-text-muted: #8fa8a7;
+    --color-subtle: #174548;
+    --color-border-strong: #2b6265;
+    --color-primary: #2dd4bf;
+    --color-primary-hover: #5eead4;
+    --color-on-primary: #042325;
+    --color-link: #2dd4bf;
+    --color-link-hover: #5eead4;
+    --color-secondary: #ff7a59;
+    --color-secondary-text: #ff7a59;
     --color-danger: #ef5350;
     --color-danger-hover: #f26f6c;
-    --color-accent-soft: #15302f;
-    --color-accent-soft-hover: #1b3d3b;
-    --color-accent-border: #2a6b66;
-    --color-header: #0b0f13;
-    --color-on-header: #f1f3f5;
+    --color-accent-soft: #0d3f40;
+    --color-accent-soft-hover: #124d4d;
+    --color-accent-border: #1f7a70;
+    --color-header: #021a1c;
+    --color-on-header: #e8f4f3;
     --color-on-header-soft: #ffffff1f;
     --color-warning-bg: #2a2108;
     --color-warning-border: #7a5a12;
@@ -170,30 +177,32 @@
     --color-badge-member-text: #6fd3cb;
     --shadow-color: #00000066;
     --shadow-color-strong: #00000099;
-    --color-backdrop: #000000b3;
+    --color-backdrop: #011112b3;
     --logo-shadow-color: #00000080;
-    --color-logo: #e6e9ed;
+    --color-logo: #e8f4f3;
   }
 }
 :root[data-theme='dark'] {
-  --color-bg: #11161c;
-  --color-surface: #1a2129;
-  --color-text: #e6e9ed;
-  --color-text-muted: #9aa5b1;
-  --color-subtle: #2a333d;
-  --color-border-strong: #3d4752;
-  --color-primary: #4cc2b9;
-  --color-primary-hover: #6fd3cb;
-  --color-on-primary: #0b1f1e;
-  --color-link: #6fd3cb;
-  --color-link-hover: #9be3dd;
+  --color-bg: #042325;
+  --color-surface: #0a3335;
+  --color-text: #e8f4f3;
+  --color-text-muted: #8fa8a7;
+  --color-subtle: #174548;
+  --color-border-strong: #2b6265;
+  --color-primary: #2dd4bf;
+  --color-primary-hover: #5eead4;
+  --color-on-primary: #042325;
+  --color-link: #2dd4bf;
+  --color-link-hover: #5eead4;
+  --color-secondary: #ff7a59;
+  --color-secondary-text: #ff7a59;
   --color-danger: #ef5350;
   --color-danger-hover: #f26f6c;
-  --color-accent-soft: #15302f;
-  --color-accent-soft-hover: #1b3d3b;
-  --color-accent-border: #2a6b66;
-  --color-header: #0b0f13;
-  --color-on-header: #f1f3f5;
+  --color-accent-soft: #0d3f40;
+  --color-accent-soft-hover: #124d4d;
+  --color-accent-border: #1f7a70;
+  --color-header: #021a1c;
+  --color-on-header: #e8f4f3;
   --color-on-header-soft: #ffffff1f;
   --color-warning-bg: #2a2108;
   --color-warning-border: #7a5a12;
@@ -207,9 +216,9 @@
   --color-badge-member-text: #6fd3cb;
   --shadow-color: #00000066;
   --shadow-color-strong: #00000099;
-  --color-backdrop: #000000b3;
+  --color-backdrop: #011112b3;
   --logo-shadow-color: #00000080;
-  --color-logo: #e6e9ed;
+  --color-logo: #e8f4f3;
 }
 
 /* ---------- Base elements ---------- */
