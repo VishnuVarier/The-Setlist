@@ -62,7 +62,7 @@
   color: var(--color-badge-admin-text);
 }
 .role-member {
-  background: var(--color-accent-soft-hover);
+  background: var(--color-badge-member-bg);
   color: var(--color-badge-member-text);
 }
 .role-viewer {

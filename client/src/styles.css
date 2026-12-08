@@ -51,35 +51,38 @@
 
 /* ---------- Design tokens: light theme (default) ---------- */
 :root {
-  /* Page and surfaces: a faint teal-tinted paper with dark ink text */
-  --color-bg: #f3faf9;
+  /* Page and surfaces: true neutral greys with near-black text */
+  --color-bg: #f5f6f7;
   --color-surface: #ffffff;
-  --color-text: #18212b;
-  --color-text-muted: #56616d;
-  --color-subtle: #e0eceb;
-  --color-border-strong: #bfd3d1;
+  --color-text: #15181b;
+  --color-text-muted: #6b7074;
+  --color-subtle: #e1e4e7;
+  --color-border-strong: #c5cacf;
 
-  /* The main accent (teal) for actions and links */
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-on-primary: #ffffff;
-  --color-link: #0f766e;
-  --color-link-hover: #115e59;
+  /* The main accent (coral) for main actions; --color-primary-text is coral that is dark enough
+     for text, links and focus rings on light backgrounds */
+  --color-primary: #ff7a59;
+  --color-primary-hover: #ff6242;
+  --color-on-primary: #15181b;
+  --color-primary-text: #c2410c;
+  --color-secondary-soft: #e6f7f5;
+  --color-link: #c2410c;
+  --color-link-hover: #9a3412;
   --color-danger: #c62828;
   --color-danger-hover: #a51f1f;
 
-  /* The second accent (coral), used sparingly: the "now playing / next up" marks in the
-     Previous / Next bar only. Text in coral uses --color-secondary-text. */
-  --color-secondary: #e5593a;
-  --color-secondary-text: #b93d1f;
+  /* The second accent (teal) for outline buttons; --color-secondary-text is used for teal text,
+     borders and icons (a darker teal in light mode, for contrast) */
+  --color-secondary: #2dd4bf;
+  --color-secondary-text: #0d9488;
 
   /* Soft tint of the accent, for hovered rows and selected items */
-  --color-accent-soft: #e6f7f5;
-  --color-accent-soft-hover: #ccf0eb;
-  --color-accent-border: #99e0d6;
+  --color-accent-soft: #fff1ec;
+  --color-accent-soft-hover: #ffe3d9;
+  --color-accent-border: #ffc2ad;
 
   /* Header */
-  --color-header: #042325;
+  --color-header: #15181b;
   --color-on-header: #ffffff;
   --color-on-header-soft: #ffffff1f;
 
@@ -94,14 +97,15 @@
   --color-badge-admin-bg: #fff3d6;
   --color-badge-admin-text: #7a4a00;
   --color-badge-member-text: #0b6b67;
+  --color-badge-member-bg: #ccf0eb;
 
   /* Shadows (menus and dialogs only) and overlays */
-  --shadow-color: #04232514;
-  --shadow-color-strong: #0423252e;
-  --color-backdrop: #04232599;
-  --logo-shadow-color: #04232540;
+  --shadow-color: #15181b14;
+  --shadow-color-strong: #15181b2e;
+  --color-backdrop: #15181b99;
+  --logo-shadow-color: #15181b40;
   /* Sign-in wordmark colour */
-  --color-logo: #042325;
+  --color-logo: #15181b;
 
   /* Sign-in page background pattern (in-palette squares: 10% in light mode, 40% of the faint border colour in dark mode) */
   --pattern-auth: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h16v2h-6v6h6v8H8v-6H2v6H0V0zm4 4h2v2H4V4zm8 8h2v2h-2v-2zm-8 0h2v2H4v-2zm8-8h2v2h-2V4z' fill='%23174548' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
@@ -147,26 +151,28 @@
    Keep this block and the [data-theme='dark'] block below identical. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #042325;
-    --color-surface: #0a3335;
-    --color-text: #e8f4f3;
-    --color-text-muted: #8fa8a7;
-    --color-subtle: #174548;
-    --color-border-strong: #2b6265;
-    --color-primary: #2dd4bf;
-    --color-primary-hover: #5eead4;
-    --color-on-primary: #042325;
-    --color-link: #2dd4bf;
-    --color-link-hover: #5eead4;
-    --color-secondary: #ff7a59;
-    --color-secondary-text: #ff7a59;
+    --color-bg: #101214;
+    --color-surface: #1a1d20;
+    --color-text: #eceeef;
+    --color-text-muted: #9b9fa3;
+    --color-subtle: #2b2f33;
+    --color-border-strong: #41464b;
+    --color-primary: #ff7a59;
+    --color-primary-hover: #ff6242;
+    --color-on-primary: #101214;
+    --color-primary-text: #ff7a59;
+    --color-secondary-soft: #12302c;
+    --color-link: #ff7a59;
+    --color-link-hover: #ff9b80;
+    --color-secondary: #2dd4bf;
+    --color-secondary-text: #2dd4bf;
     --color-danger: #ef5350;
     --color-danger-hover: #f26f6c;
-    --color-accent-soft: #0d3f40;
-    --color-accent-soft-hover: #124d4d;
-    --color-accent-border: #1f7a70;
-    --color-header: #021a1c;
-    --color-on-header: #e8f4f3;
+    --color-accent-soft: #2a201c;
+    --color-accent-soft-hover: #352620;
+    --color-accent-border: #7a3f2e;
+    --color-header: #0b0c0e;
+    --color-on-header: #eceeef;
     --color-on-header-soft: #ffffff1f;
     --color-warning-bg: #2a2108;
     --color-warning-border: #7a5a12;
@@ -178,35 +184,38 @@
     --color-badge-admin-bg: #3a2a08;
     --color-badge-admin-text: #f2c14e;
     --color-badge-member-text: #6fd3cb;
+    --color-badge-member-bg: #124d4d;
     --shadow-color: #00000066;
     --shadow-color-strong: #00000099;
-    --color-backdrop: #011112b3;
+    --color-backdrop: #000000b3;
     --logo-shadow-color: #00000080;
-    --color-logo: #e8f4f3;
+    --color-logo: #eceeef;
     --pattern-auth: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h16v2h-6v6h6v8H8v-6H2v6H0V0zm4 4h2v2H4V4zm8 8h2v2h-2v-2zm-8 0h2v2H4v-2zm8-8h2v2h-2V4z' fill='%23174548' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
   }
 }
 :root[data-theme='dark'] {
-  --color-bg: #042325;
-  --color-surface: #0a3335;
-  --color-text: #e8f4f3;
-  --color-text-muted: #8fa8a7;
-  --color-subtle: #174548;
-  --color-border-strong: #2b6265;
-  --color-primary: #2dd4bf;
-  --color-primary-hover: #5eead4;
-  --color-on-primary: #042325;
-  --color-link: #2dd4bf;
-  --color-link-hover: #5eead4;
-  --color-secondary: #ff7a59;
-  --color-secondary-text: #ff7a59;
+  --color-bg: #101214;
+  --color-surface: #1a1d20;
+  --color-text: #eceeef;
+  --color-text-muted: #9b9fa3;
+  --color-subtle: #2b2f33;
+  --color-border-strong: #41464b;
+  --color-primary: #ff7a59;
+  --color-primary-hover: #ff6242;
+  --color-on-primary: #101214;
+  --color-primary-text: #ff7a59;
+  --color-secondary-soft: #12302c;
+  --color-link: #ff7a59;
+  --color-link-hover: #ff9b80;
+  --color-secondary: #2dd4bf;
+  --color-secondary-text: #2dd4bf;
   --color-danger: #ef5350;
   --color-danger-hover: #f26f6c;
-  --color-accent-soft: #0d3f40;
-  --color-accent-soft-hover: #124d4d;
-  --color-accent-border: #1f7a70;
-  --color-header: #021a1c;
-  --color-on-header: #e8f4f3;
+  --color-accent-soft: #2a201c;
+  --color-accent-soft-hover: #352620;
+  --color-accent-border: #7a3f2e;
+  --color-header: #0b0c0e;
+  --color-on-header: #eceeef;
   --color-on-header-soft: #ffffff1f;
   --color-warning-bg: #2a2108;
   --color-warning-border: #7a5a12;
@@ -218,11 +227,12 @@
   --color-badge-admin-bg: #3a2a08;
   --color-badge-admin-text: #f2c14e;
   --color-badge-member-text: #6fd3cb;
+  --color-badge-member-bg: #124d4d;
   --shadow-color: #00000066;
   --shadow-color-strong: #00000099;
-  --color-backdrop: #011112b3;
+  --color-backdrop: #000000b3;
   --logo-shadow-color: #00000080;
-  --color-logo: #e8f4f3;
+  --color-logo: #eceeef;
   --pattern-auth: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h16v2h-6v6h6v8H8v-6H2v6H0V0zm4 4h2v2H4V4zm8 8h2v2h-2v-2zm-8 0h2v2H4v-2zm8-8h2v2h-2V4z' fill='%23174548' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 
@@ -533,7 +543,7 @@ textarea:focus-visible,
 button:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-primary-text);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -705,7 +715,7 @@ main > router-outlet + *,
 .view-tab.active,
 .view-tab.active:hover:not(:disabled) {
   background: var(--color-surface);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   border-color: var(--color-border-strong);
   border-bottom: 1px solid var(--color-surface);
   cursor: default;
