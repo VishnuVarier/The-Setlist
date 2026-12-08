@@ -70,6 +70,7 @@
   --color-link-hover: #9a3412;
   --color-danger: #c62828;
   --color-danger-hover: #a51f1f;
+  --color-on-danger: #ffffff;
 
   /* The second accent (teal) for outline buttons; --color-secondary-text is used for teal text,
      borders and icons (a darker teal in light mode, for contrast) */
@@ -168,6 +169,7 @@
     --color-secondary-text: #2dd4bf;
     --color-danger: #ef5350;
     --color-danger-hover: #f26f6c;
+    --color-on-danger: #0b1f1e;
     --color-accent-soft: #2a201c;
     --color-accent-soft-hover: #352620;
     --color-accent-border: #7a3f2e;
@@ -211,6 +213,7 @@
   --color-secondary-text: #2dd4bf;
   --color-danger: #ef5350;
   --color-danger-hover: #f26f6c;
+  --color-on-danger: #0b1f1e;
   --color-accent-soft: #2a201c;
   --color-accent-soft-hover: #352620;
   --color-accent-border: #7a3f2e;
@@ -283,7 +286,7 @@ textarea {
   font: inherit;
 }
 
-/* The one button style: teal, 44px tall, a darker teal on hover. */
+/* The main button: solid coral with dark text, 44px tall, a deeper coral on hover. */
 button {
   display: inline-flex;
   align-items: center;
@@ -398,7 +401,7 @@ a:focus-visible {
   background: var(--color-error-bg);
 }
 
-/* A link that looks like the teal button (e.g. "Add song", "Add setlist"). */
+/* A link that looks like the coral main button (e.g. "Add song", "Add setlist"). */
 .button-link {
   display: inline-flex;
   align-items: center;
@@ -489,16 +492,16 @@ form > button {
 }
 
 /* ---------- Shared button variants ---------- */
-/* Outlined "secondary" button (Cancel, Decline, ...). */
+/* Teal outlined "secondary" button (Cancel, Decline, Previous, ...). */
 button.secondary {
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-color: var(--color-border-strong);
+  background: transparent;
+  color: var(--color-secondary-text);
+  border-color: var(--color-secondary-text);
 }
 /* Red "danger" button (Delete, Remove, ...). */
 button.danger {
   background: var(--color-danger);
-  color: var(--color-on-primary);
+  color: var(--color-on-danger);
 }
 
 /* ---------- Hover, press and focus: quick colour changes only ---------- */
@@ -521,11 +524,12 @@ button:hover:not(:disabled),
   text-decoration: none;
 }
 button.secondary:hover:not(:disabled) {
-  background-color: var(--color-subtle);
-  color: var(--color-text);
+  background-color: var(--color-secondary-soft);
+  color: var(--color-secondary-text);
 }
 button.danger:hover:not(:disabled) {
   background-color: var(--color-danger-hover);
+  color: var(--color-on-danger);
 }
 /* Pressing a button dims it slightly (no movement). */
 button:active:not(:disabled),

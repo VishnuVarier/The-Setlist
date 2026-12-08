@@ -66,19 +66,21 @@
 button {
   flex: 0 0 auto;
 }
-/* "Back to setlist" looks like the outlined secondary button. */
+/* "Back to setlist" looks like the teal outlined secondary button. */
 .back-link {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-secondary-text);
   border-radius: var(--radius-sm);
+  color: var(--color-secondary-text);
   text-decoration: none;
 }
 .back-link:hover {
-  background: var(--color-subtle);
+  color: var(--color-secondary-text);
+  background: var(--color-secondary-soft);
   text-decoration: none;
 }
 /* Small screens: position on top, the two buttons side by side, then the two captions. */

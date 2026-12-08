@@ -40,6 +40,7 @@ True neutral greys (no tint) with two accents: coral for main actions, teal for 
 | `--color-secondary` / `--color-secondary-text` / `--color-secondary-soft`                         | `#2dd4bf` / `#0d9488` / `#e6f7f5` | `#2dd4bf` / `#2dd4bf` / `#12302c` | Teal outline buttons: fill / text and border / hover                                                                     |
 | `--color-accent-soft` / `-hover` / `--color-accent-border`                                        | `#fff1ec` / `#ffe3d9` / `#ffc2ad` | `#2a201c` / `#352620` / `#7a3f2e` | Hovered rows and cards, selected settings section                                                                        |
 | `--color-header` / `--color-on-header`                                                            | `#15181b` / `#ffffff`             | `#0b0c0e` / `#eceeef`             | Header bar                                                                                                               |
+| `--color-on-danger`                                                                               | `#ffffff`                         | `#0b1f1e`                         | Text on red delete buttons (kept as before)                                                                              |
 | `--color-danger*`, `--color-warning-*`, `--color-success-*`, `--color-error-*`, `--color-badge-*` | see `styles.css`                  | see `styles.css`                  | Unchanged: delete buttons, warnings, messages, role badges (`--color-badge-member-bg` keeps the Member badge's old tint) |
 
 ### 2.1b Background pattern
@@ -99,7 +100,8 @@ Breakpoints: 768px (tablet: smaller page padding, Settings stacks) and 480px (ph
 
 **Global interaction animations**, applied to every `button`, `.button-link`, `a`, `input`, `select` and `textarea`:
 
-- **Hover:** buttons get a darker colour (no movement). Fields get a teal border.
+- **Buttons:** solid coral for main actions (plain `button`, `.button-link`), teal outline for `button.secondary`, red for `button.danger`.
+- **Hover:** buttons get a deeper colour (no movement). Fields get a teal border.
 - **Press:** buttons dim slightly (opacity).
 - **Keyboard focus:** a solid 2px teal outline, 2px away from the control.
 
