@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, Band } from '../../../core/api';
 import { AuthService } from '../../../core/auth';
-import { capitalize } from '@setlist/shared/text';
 import { sortPerformers, sortTexts } from '@setlist/shared/sort';
 import { joinKey, KEY_ROOTS } from '../../../shared/song-fields';
 import { DurationInputComponent } from '../../../shared/duration-input/duration-input';
@@ -184,10 +183,5 @@ export class SongEditorComponent implements OnInit {
   // Return a band member's name.
   memberName(member: NonNullable<Band['members']>[number]) {
     return typeof member.userId === 'string' ? member.userId : member.userId.name;
-  }
-
-  // Capitalize a word for display, e.g. "guitar" -> "Guitar".
-  cap(text: string) {
-    return capitalize(text);
   }
 }

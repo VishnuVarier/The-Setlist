@@ -1,7 +1,5 @@
 # FILE: .editorconfig
 # PURPOSE: Keep basic text formatting consistent across editors.
-# TODO:
-#  - Use two spaces, LF line endings, UTF-8, and a final newline.
 
 root = true
 

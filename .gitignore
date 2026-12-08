@@ -1,7 +1,5 @@
 # FILE: .gitignore
 # PURPOSE: Keep generated files, dependencies, secrets, and logs out of version control.
-# TODO:
-#  - Keep the project's generated and local-only files ignored.
 
 node_modules/
 dist/
@@ -17,3 +15,12 @@ coverage/
 admin-tool/
 CLAUDE.md
 TASKS.md
+
+# Private working docs (only docs/PROJECT_OVERVIEW.md is public).
+docs/ACCOUNT_CREATION.md
+docs/COMMANDS.md
+docs/DESIGN.md
+docs/FILE_GUIDE.md
+docs/PERMISSIONS.md
+docs/PROJECT_STRUCTURE.md
+docs/SERVER_NOTES.md

@@ -420,11 +420,6 @@ export class SongViewComponent implements OnInit, OnDestroy {
     return countDistinctPerformers(this.song()?.lineup || []);
   }
 
-  // The performer id to send to the server: an adopted legacy view is still unassigned there.
-  private serverPerformerId(view: SongView) {
-    return view.adoptedLegacy ? '' : view.performerId || '';
-  }
-
   // Pick the view type from the instrument name (guitar/keyboard/piano/bass=chords, vocal=lyrics, others=notes).
   private defaultViewType(instrument: string) {
     const name = instrument.trim().toLowerCase();
@@ -1599,7 +1594,6 @@ export class SongViewComponent implements OnInit, OnDestroy {
 
   // Return the saved transpose value for the current song's setlist entry.
   transposeValue() {
-    const song = this.song();
     const entry = this.contextSetlistEntry();
     return entry?.transposeSemitones || 0;
   }
