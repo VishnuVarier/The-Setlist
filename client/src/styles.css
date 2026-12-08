@@ -536,6 +536,48 @@ textarea:hover:not(:disabled) {
   gap: var(--space-2);
 }
 
+/* ---------- Song page notation tabs (kept here to keep song-view.css under its 4kB budget) ---------- */
+/* Tab strip: tabs sit on a line; the selected tab joins the panel below it. */
+.view-tabs {
+  display: flex;
+  gap: var(--space-1);
+  /* Many performer tabs scroll sideways instead of wrapping. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.view-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  margin-bottom: -1px;
+  font-weight: 600;
+}
+.view-tab:hover:not(:disabled) {
+  background: var(--color-subtle);
+  color: var(--color-text);
+}
+.view-tab.active,
+.view-tab.active:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-border-strong);
+  border-bottom: 1px solid var(--color-surface);
+  cursor: default;
+}
+
+/* The open tab's panel, boxed in under the tab strip. */
+.instrument-view {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-strong);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 768px) {
   .page-card {
