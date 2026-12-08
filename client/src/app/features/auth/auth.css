@@ -11,11 +11,6 @@
   justify-content: center;
   gap: var(--space-5);
   padding: var(--space-6) var(--space-4);
-  /* The squares pattern sits behind the page only; the form card stays solid for contrast.
-     The negative side margins cancel main's padding so the pattern reaches the screen edges. */
-  margin: 0 calc(-1 * var(--space-4));
-  background-color: var(--color-bg);
-  background-image: var(--pattern-auth);
 }
 
 /* The app name as a plain wordmark (no box, no shadow). */
@@ -61,9 +56,6 @@
 
 /* Phones: the card fills the width with smaller inner padding. */
 @media (max-width: 480px) {
-  .auth-page {
-    margin: 0 calc(-1 * var(--space-2));
-  }
   .auth-card {
     padding: var(--space-5) var(--space-4);
   }

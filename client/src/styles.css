@@ -108,8 +108,10 @@
   /* Sign-in wordmark colour */
   --color-logo: #15181b;
 
-  /* Sign-in page background pattern (in-palette squares: 10% in light mode, 40% of the faint border colour in dark mode) */
-  --pattern-auth: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h16v2h-6v6h6v8H8v-6H2v6H0V0zm4 4h2v2H4V4zm8 8h2v2h-2v-2zm-8 0h2v2H4v-2zm8-8h2v2h-2V4z' fill='%23174548' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+  /* Background pattern on every page (small squares in the border grey, inline, no download).
+     --pattern-strength sets how visible it is; the song page and Settings use half of it. */
+  --pattern: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h16v2h-6v6h6v8H8v-6H2v6H0V0zm4 4h2v2H4V4zm8 8h2v2h-2v-2zm-8 0h2v2H4v-2zm8-8h2v2h-2V4z' fill='%232B2F33' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --pattern-strength: 0.06;
 
   /* Fonts: bundled Manrope for text and controls, bundled Fraunces for page titles only;
      system fonts are the fallback while they load. Chord sheets keep the system monospace. */
@@ -192,7 +194,7 @@
     --color-backdrop: #000000b3;
     --logo-shadow-color: #00000080;
     --color-logo: #eceeef;
-    --pattern-auth: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h16v2h-6v6h6v8H8v-6H2v6H0V0zm4 4h2v2H4V4zm8 8h2v2h-2v-2zm-8 0h2v2H4v-2zm8-8h2v2h-2V4z' fill='%23174548' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+    --pattern-strength: 0.4;
   }
 }
 :root[data-theme='dark'] {
@@ -236,7 +238,7 @@
   --color-backdrop: #000000b3;
   --logo-shadow-color: #00000080;
   --color-logo: #eceeef;
-  --pattern-auth: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h16v2h-6v6h6v8H8v-6H2v6H0V0zm4 4h2v2H4V4zm8 8h2v2h-2v-2zm-8 0h2v2H4v-2zm8-8h2v2h-2V4z' fill='%23174548' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --pattern-strength: 0.4;
 }
 
 /* ---------- Base elements ---------- */
@@ -254,6 +256,21 @@ body {
   color: var(--color-text);
   background: var(--color-bg);
   overflow-wrap: break-word;
+}
+/* The page pattern: a fixed layer behind all content, so it never sits on top of text or forms.
+   Cards, forms and dialogs have solid backgrounds, so text contrast is never reduced. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--pattern);
+  opacity: calc(var(--pattern-strength) * var(--pattern-scale, 1));
+}
+/* Dense pages (song page, Settings): the pattern at half strength. */
+body:has(app-song-view, app-settings) {
+  --pattern-scale: 0.5;
 }
 /* Headings: heavy and tightly spaced, so each page has a clear top line. */
 h1,

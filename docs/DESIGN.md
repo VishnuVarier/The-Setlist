@@ -45,7 +45,7 @@ True neutral greys (no tint) with two accents: coral for main actions, teal for 
 
 ### 2.1b Background pattern
 
-`--pattern-auth` (a small squares SVG in the border colour, inline, no download) is used only behind the sign-in and set-password pages (`auth.css`). Never use it on the song page, settings or other data-heavy screens. To make it stronger or fainter, change its `fill-opacity` in the three token blocks.
+`--pattern` (small squares in the border grey `#2B2F33`, inline SVG, no download) is drawn on every page by `body::before`, a fixed layer behind all content. `--pattern-strength` sets its visibility: 0.06 in light mode, 0.4 in dark mode. The song page and Settings set `--pattern-scale: 0.5` (via `body:has(...)`) so they read fainter. Cards, forms and dialogs have solid backgrounds, so the pattern never lowers text contrast. To tune it, change `--pattern-strength` in the three token blocks.
 
 ### 2.2 Shadows and overlays
 
