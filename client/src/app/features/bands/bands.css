@@ -1,24 +1,43 @@
 /* FILE: client/src/app/features/bands/bands.css */
-/* PURPOSE: Style the band list page: band cards, invitations box and the new-band card. */
+/* PURPOSE: Style the band list page: band cards, invitations box and the new-band card.
+   Hover only changes colours (no lifting, sliding or fading in). */
+
+/* "Bands" heading at the top left of the page card. */
+.page-title {
+  margin: 0 0 var(--space-5);
+}
+
+/* Band cards in a grid; one column on narrow phones. */
 .band-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+@media (max-width: 420px) {
+  .band-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
+/* One band: white card with a thin border; photo, name and members centred. */
 .band-card {
   cursor: pointer;
-  padding: 1rem;
-  border: 1px solid var(--color-accent-border);
-  border-radius: 10px;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--motion-fast) linear,
+    border-color var(--motion-fast) linear;
+}
+.band-card:hover {
   background: var(--color-accent-soft);
+  border-color: var(--color-primary);
 }
 
-.band-card:hover,
-.band-card:focus-within {
-  background: var(--color-accent-soft-hover);
-}
-
+/* Square band photo, or a music note on grey when there is no photo. */
 .band-card img,
 .photo-placeholder {
   display: block;
@@ -27,10 +46,9 @@
   margin: 0 auto;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 7px;
-  background: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-subtle);
 }
-
 .photo-placeholder {
   display: grid;
   place-items: center;
@@ -38,76 +56,57 @@
   color: var(--color-text-muted);
 }
 
-/* Band name and member names are centred under the photo; the name is a bit larger. */
-.band-grid .band-card {
-  text-align: center;
+/* Band name a bit larger; member names smaller and grey underneath. */
+.band-card h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  overflow-wrap: anywhere;
 }
-.band-grid .band-card h3 {
-  font-size: 1.35rem;
+.page-card .card-members {
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
-@media (max-width: 420px) {
-  .band-grid {
-    grid-template-columns: 1fr;
-  }
+.page-card .card-members li {
+  margin: var(--space-1) 0;
 }
+
 /* Box at the top listing invitations to join other bands. */
 .invitations {
-  margin-bottom: 1rem;
-  padding: 1rem;
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
   border: 1px solid var(--color-warning-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--color-warning-bg);
   overflow-wrap: anywhere;
 }
-
+.invitations h3 {
+  margin: 0 0 var(--space-2);
+}
 .invitations li {
-  margin: 0.5rem 0;
+  margin: var(--space-2) 0;
+}
+.invitations button {
+  margin: var(--space-1) var(--space-2) 0 0;
 }
 
-/* Admin edit panel inside the band card. */
-.band-edit-panel {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-accent-border);
-  overflow-wrap: anywhere;
-}
-
-/* "Bands" heading centered in the page card. */
-.page-title {
-  text-align: center;
-}
-
-/* The new-band card sits on its own below the band cards. */
+/* The new-band card sits on its own below the band cards; it is a form, not a link. */
 .new-band {
-  grid-column: 1 / -1;
   cursor: default;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  text-align: left;
 }
-
-/* Space between the band cards and the "Add band" button. */
-.band-grid {
-  margin-bottom: 1.5rem;
+.new-band:hover {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
 }
-
-/* Member names as a short centred list on the band card (no indent, so it stays centred). */
-.card-members {
-  margin: 0.5rem 0;
-  padding: 0;
+.new-band h3 {
+  margin-top: 0;
 }
-
-/* Cards lift slightly when you point at them. */
-.band-card:not(.new-band) {
-  transition:
-    transform var(--motion-normal) var(--motion-ease),
-    box-shadow var(--motion-normal) var(--motion-ease),
-    background-color var(--motion-normal) var(--motion-ease);
-}
-.band-card:not(.new-band):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px var(--shadow-color);
-}
-
-/* The edit panel and new-band card fade in when opened. */
 .band-edit-panel {
-  animation: fade-in var(--motion-normal) var(--motion-ease);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-subtle);
+  overflow-wrap: anywhere;
 }
