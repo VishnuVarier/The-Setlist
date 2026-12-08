@@ -330,7 +330,7 @@ Hover, focus and press only change colours or opacity within 80ms. The only anim
 | `item-in` (fade + 4px rise)  | `.is-new`: a setlist that appears in the Setlists tab after a live update; songs just added with the picker on the setlist page | 150ms     |
 | `shimmer`                    | `.skeleton-row` placeholders while the Setlists and Songs tabs load                                                             | 1.5s loop |
 
-Menus and dialogs appear at once. With `prefers-reduced-motion: reduce` every animation and transition is switched off.
+Menus and dialogs appear at once. With `prefers-reduced-motion: reduce` every animation and transition is switched off. `provideAnimations()` (from `@angular/animations`) is registered in `app.config.ts`, so Angular animation triggers can be used later; the animations above are plain CSS.
 
 ---
 
