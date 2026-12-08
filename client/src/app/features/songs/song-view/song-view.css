@@ -237,7 +237,7 @@
 }
 .group-title {
   font-size: var(--text-xl);
-  font-weight: 800;
+  font-weight: 700;
   margin: var(--space-1) 0;
 }
 .group-note {

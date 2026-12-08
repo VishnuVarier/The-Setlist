@@ -1,7 +1,7 @@
 <section class="page-card band-page">
   <a class="back-link" routerLink="/bands">← Back to bands</a>
   @if (context.band(); as band) {
-    <h2 class="band-title">{{ band.name }}</h2>
+    <h2 class="band-title display-title">{{ band.name }}</h2>
 
     <!-- Tab bar: scrolls sideways on phones instead of wrapping. -->
     <nav class="band-tabs" aria-label="Band sections">

@@ -1,7 +1,53 @@
 /* FILE: client/src/styles.css */
 /* PURPOSE: The one shared design-token file (colours, spacing, type sizes, radius, shadows, motion),
    base element styles and shared helper classes. Every colour in the app comes from a token
-   below; see docs/DESIGN.md. System fonts only: nothing is loaded from the network. */
+   below; see docs/DESIGN.md. Bundled fonts only: nothing is loaded from the network. */
+
+/* ---------- Self-hosted fonts (client/src/assets/fonts, OFL licence; nothing from a CDN) ---------- */
+/* Manrope: body text and all controls. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/manrope-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/manrope-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/manrope-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/manrope-latin-700-normal.woff2') format('woff2');
+}
+/* Fraunces: page titles only (see --font-display). */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/fraunces-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/fraunces-latin-600-normal.woff2') format('woff2');
+}
 
 /* ---------- Design tokens: light theme (default) ---------- */
 :root {
@@ -52,9 +98,11 @@
   /* Sign-in wordmark colour */
   --color-logo: #18212b;
 
-  /* Fonts: the device's own fonts, so nothing has to download */
+  /* Fonts: bundled Manrope for text and controls, bundled Fraunces for page titles only;
+     system fonts are the fallback while they load. Chord sheets keep the system monospace. */
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* Type sizes (rem, so the Small / Medium / Large text setting scales them) */
@@ -190,7 +238,7 @@ h4 {
 }
 h2 {
   font-size: var(--text-2xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 h3 {
@@ -534,6 +582,14 @@ textarea:hover:not(:disabled) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+/* A page title set in the display font (Fraunces). Used only by the page titles listed in
+   docs/DESIGN.md; never on buttons, labels or list items. */
+.display-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* ---------- Song page notation tabs (kept here to keep song-view.css under its 4kB budget) ---------- */

@@ -7,7 +7,7 @@
     <!-- Overview card: name with Edit/Delete on the right, details, and performers. -->
     <header class="info-card">
       <div class="card-title-row">
-        <h2>{{ current.name }}</h2>
+        <h2 class="display-title">{{ current.name }}</h2>
         @if (!editingDetails()) {
           <div class="card-title-actions">
             @if (canEdit()) {
